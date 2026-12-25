@@ -698,14 +698,14 @@
     var box = $('addrres'); box.innerHTML = head ? '<div class="ahead">' + head + '</div>' : '';
     list.forEach(function (a) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'acard';
-      b.innerHTML = I.pin + '<span>' + esc(a.name) + '</span>';
+      b.innerHTML = I.pin + '<span>' + esc(a.name) + (a.sub ? '<br><span class="sub">' + esc(a.sub) + '</span>' : '') + '</span>';
       b.addEventListener('click', function () { selectAddr(a); });
       box.appendChild(b);
     });
   }
   function showRecents() { var r = recents(); if (r.length) addrCards(r, '최근 찾은 주소'); else $('addrres').innerHTML = '<div class="infobox">' + I.info + '<div>찾고 싶은 동네 주소를 넣으면,<br>그 주변 정류장과 달리는 버스를 보여 드려요.</div></div>'; }
   function selectAddr(a) {
-    addRecent(a); addrLabel = shortName(a.name); located = false; setCenter([a.lat, a.lng], 0);
+    addRecent(a); addrLabel = (a.label || shortName(a.name)).slice(0, 18); located = false; setCenter([a.lat, a.lng], 0);
     if (placeMarker) map.removeLayer(placeMarker);
     placeMarker = L.marker([a.lat, a.lng], { icon: L.divIcon({ className: '', html: '<div class="place"><i></i></div>', iconSize: [34, 34], iconAnchor: [6, 32] }), interactive: false, zIndexOffset: 400 }).addTo(map);
     chipText(); go('home'); map.setView([a.lat, a.lng], 16); toast(addrLabel + ' 주변을 찾아요.'); loadNearby();
@@ -723,7 +723,7 @@
       var l = d.results || [];
       if (!l.length) { $('addrres').innerHTML = '<div class="emptyfull"><img src="/img/empty.png" alt=""><br>주소를 찾지 못했어요.<br>동 이름이나 건물 이름까지만 넣어 보세요.<br>(예: 정자동 23-2, 서울역)</div>'; return; }
       if (l.length === 1) { selectAddr(l[0]); return; }
-      addrCards(l, '맞는 주소를 골라 주세요');
+      addrCards(l, d.source === 'osm' ? '맞는 주소를 골라 주세요 (정확도가 낮을 수 있어요)' : '맞는 주소를 골라 주세요');
     }).catch(function () { $('addrres').innerHTML = '<div class="emptyfull"><img src="/img/empty.png" alt=""><br>서버에 연결하지 못했어요.<br>잠시 뒤 다시 시도해 주세요.</div>'; })
       .then(function () { $('addrgo').disabled = false; });
   });
