@@ -353,7 +353,7 @@
   var pinById = {};
   function pinIcon(on) { return L.divIcon({ className: '', html: '<div class="mpin' + (on ? ' on' : '') + '">' + I.bus + '</div>', iconSize: [36, 36], iconAnchor: [6, 34] }); }
   function pad() {
-    var top = wide() ? 30 : 140, bottom = wide() ? 30 : ($('sheet').offsetHeight + 30);
+    var top = wide() ? 30 : 140, bottom = wide() ? 30 : (Math.max($('sheet').offsetHeight, mode === 'flow' ? Math.round(window.innerHeight * 0.48) : 0) + 30);
     return { paddingTopLeft: [30, top], paddingBottomRight: [30, bottom] };
   }
   function fit(pts, maxZoom) { if (!pts.length) return; var o = pad(); if (maxZoom) o.maxZoom = maxZoom; map.fitBounds(pts, o); }
@@ -713,6 +713,14 @@
   $('goaddr').addEventListener('click', function () { go('addr'); showRecents(); setTimeout(function () { $('addr').focus(); }, 80); });
   $('addr').addEventListener('input', function () { $('addrx').hidden = !$('addr').value; });
   $('addrx').addEventListener('click', function () { $('addr').value = ''; $('addrx').hidden = true; $('addr').focus(); showRecents(); });
+  // 지도를 눌러 그 위치 주변을 달리는 버스 보기
+  map.on('click', function (e) {
+    if (mode === 'route') return;
+    addrLabel = '선택한 위치'; located = false; setCenter([e.latlng.lat, e.latlng.lng], 0);
+    if (placeMarker) map.removeLayer(placeMarker);
+    placeMarker = L.marker(e.latlng, { icon: L.divIcon({ className: '', html: '<div class="place"><i></i></div>', iconSize: [34, 34], iconAnchor: [6, 32] }), interactive: false, zIndexOffset: 400 }).addTo(map);
+    chipText(); showFlow();
+  });
   $('addrme').addEventListener('click', function () { clearPlace(); go('home'); locate(true); });
   $('af').addEventListener('submit', function (e) {
     e.preventDefault(); var q = $('addr').value.trim();
