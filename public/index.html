@@ -30,6 +30,9 @@
   .chip-loc { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); font-weight: 700; font-size: 14px; }
   .chip-loc svg { width: 18px; height: 18px; color: var(--pri); }
   .chip-loc select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .toprow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .addrbtn svg { width: 18px; height: 18px; color: var(--pri); }
+  .chip-loc #chiptxt { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .searchbar { display: flex; align-items: center; gap: 10px; width: 100%; height: 50px; margin-top: 10px; padding: 0 16px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); color: #8a93ad; font-size: 15px; text-align: left; }
   .searchbar svg { width: 20px; height: 20px; color: var(--ink); flex: none; }
 
@@ -116,6 +119,9 @@
   .infobox svg { flex: none; width: 24px; height: 24px; color: var(--pri); }
   .illus[hidden] { display: none; }
   .illus { display: block; width: 100%; max-width: 440px; margin: 26px auto 0; opacity: .95; }
+  .acard { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 13px 14px; margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 16px; text-align: left; font-size: 14.5px; line-height: 1.45; }
+  .acard svg { flex: none; width: 20px; height: 20px; color: var(--pri); margin-top: 2px; }
+  .ahead { margin: 20px 2px 4px; font-size: 14px; font-weight: 800; color: var(--sub); }
   .nearbtn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 16px; margin-bottom: 12px; border-radius: 14px; background: #fff; border: 1.5px dashed #b8c4ee; color: var(--pri); font-weight: 700; font-size: 14px; }
 
   /* 정류장 상세 */
@@ -179,6 +185,8 @@
   .mpin { width: 36px; height: 36px; border-radius: 50% 50% 50% 8px; transform: rotate(-45deg); background: linear-gradient(145deg, #5c7cfa, #3b5bdb); border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(30, 50, 140, .4); display: grid; place-items: center; }
   .mpin svg { width: 19px; height: 19px; color: #fff; transform: rotate(45deg); }
   .mpin.on { background: linear-gradient(145deg, #ff6b6b, #e03131); }
+  .place { width: 34px; height: 34px; border-radius: 50% 50% 50% 6px; transform: rotate(-45deg); background: linear-gradient(145deg, #ff6b6b, #e03131); border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(180, 30, 30, .4); display: grid; place-items: center; }
+  .place i { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
   .me { width: 18px; height: 18px; border-radius: 50%; background: #3b5bdb; border: 3px solid #fff; box-shadow: 0 0 0 10px rgba(59, 91, 219, .18), 0 2px 8px rgba(0, 0, 0, .3); }
   .sd { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
   .busicon svg { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
@@ -204,9 +212,12 @@
   <div id="map"></div>
 
   <div id="top">
+    <div class="toprow">
     <label class="chip-loc" id="chip"><span id="chipic"></span><span id="chiptxt">내 주변 · 500m</span>
       <select id="radius" aria-label="검색 반경"><option value="300">내 주변 · 300m</option><option value="500" selected>내 주변 · 500m</option><option value="1000">내 주변 · 1km</option><option value="2000">내 주변 · 2km</option></select>
     </label>
+    <button type="button" class="chip-loc addrbtn" id="goaddr"><span id="addric"></span>주소로 찾기</button>
+    </div>
     <button type="button" class="searchbar" id="gosearch"><span id="sbic"></span>버스 번호를 검색해보세요</button>
   </div>
 
@@ -236,6 +247,19 @@
       </form>
       <div id="res"></div>
       <img class="illus" src="/img/bus-city.png" alt="" id="illus">
+    </div>
+  </section>
+
+  <!-- 주소로 찾기 -->
+  <section class="screen" id="s-addr">
+    <div class="sbar"><button type="button" class="back" data-back aria-label="뒤로"></button>주소로 찾기</div>
+    <div class="sbody">
+      <form id="af" autocomplete="off">
+        <div class="field"><input id="addr" placeholder="주소나 장소 (예: 분당구 정자동 23-2)" enterkeyhint="search" autocomplete="off"><button type="button" class="x" id="addrx" aria-label="지우기" hidden></button></div>
+        <button class="btn" id="addrgo" type="submit"><span id="addrgoic"></span>이 주소 주변 찾기</button>
+      </form>
+      <button type="button" class="btn ghost" id="addrme" style="margin-top:10px;height:46px;font-size:15px">내 현재 위치로 돌아가기</button>
+      <div id="addrres"></div>
     </div>
   </section>
 
@@ -301,7 +325,7 @@
     map: S('<path d="M9 4L3 6.500v13L9 17l6 3 6-2.500v-13L15 7z"/><path d="M9 4v13M15 7v13"/>')
   };
   function put(el, name) { if (typeof el === 'string') el = $(el); el.innerHTML = I[name]; }
-  put('chipic', 'pin'); put('sbic', 'search'); put('goic', 'search'); put('loc', 'loc'); put('here', 'nav'); put('flow', 'pulse'); put('busx', 'x');
+  put('chipic', 'pin'); put('addric', 'pin'); put('addrgoic', 'search'); put('sbic', 'search'); put('goic', 'search'); put('loc', 'loc'); put('here', 'nav'); put('flow', 'pulse'); put('busx', 'x');
   Array.prototype.forEach.call(document.querySelectorAll('[data-back]'), function (b) { b.innerHTML = I.back; });
   var tabIc = { home: 'home', search: 'search', fav: 'star', set: 'gear' };
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.querySelector('.i').innerHTML = I[tabIc[b.dataset.tab]]; });
@@ -323,7 +347,8 @@
   var map = L.map('map', { zoomControl: false }).setView(center, 15);
   if (wide()) L.control.zoom({ position: 'topright' }).addTo(map);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
-  var meMarker = L.marker(center, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 500 }).addTo(map);
+  var meMarker = L.marker(center, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 500 });
+  var placeMarker = null;
   var radiusCircle = null, stopLayer = L.layerGroup().addTo(map), busLayer = L.layerGroup().addTo(map);
   var pinById = {};
   function pinIcon(on) { return L.divIcon({ className: '', html: '<div class="mpin' + (on ? ' on' : '') + '">' + I.bus + '</div>', iconSize: [36, 36], iconAnchor: [6, 34] }); }
@@ -342,11 +367,11 @@
   // ---------- 화면 전환 ----------
   var cur = 'home', backTo = 'home', lastTab = 'home';
   function go(name) {
-    if (name === 'stop') { backTo = cur === 'stop' ? backTo : cur; } else { lastTab = name; }
+    if (name === 'addr') { /* 탭이 아님 */ } else if (name === 'stop') { backTo = cur === 'stop' ? backTo : cur; } else { lastTab = name; }
     cur = name;
-    ['search', 'fav', 'set', 'stop'].forEach(function (k) { $('s-' + k).classList.toggle('on', k === name); });
+    ['search', 'fav', 'set', 'stop', 'addr'].forEach(function (k) { $('s-' + k).classList.toggle('on', k === name); });
     $('app').classList.toggle('in-stop', name === 'stop');
-    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.setAttribute('aria-current', b.dataset.tab === (name === 'stop' ? lastTab : name) ? 'true' : 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.setAttribute('aria-current', b.dataset.tab === (name === 'stop' ? lastTab : name === 'addr' ? 'home' : name) ? 'true' : 'false'); });
     if (name === 'home') setTimeout(function () { map.invalidateSize(); }, 60);
     if (name === 'fav') renderFav();
     if (name === 'set') $('favcount').textContent = favs().length + '개';
@@ -357,7 +382,9 @@
 
   // 반경 / 시트 높이
   $('radius').addEventListener('change', function () { radius = parseInt($('radius').value, 10); chipText(); loadNearby(); });
-  function chipText() { $('chiptxt').textContent = located ? ('내 주변 · ' + fmt(radius)) : ('지도 중심 · ' + fmt(radius)); }
+  var addrLabel = null;
+  function chipText() { $('chiptxt').textContent = addrLabel ? (addrLabel + ' 주변 · ' + fmt(radius)) : located ? ('내 주변 · ' + fmt(radius)) : ('지도 중심 · ' + fmt(radius)); }
+  function clearPlace() { addrLabel = null; if (placeMarker) { map.removeLayer(placeMarker); placeMarker = null; } }
   function sheetState(s) { var sh = $('sheet'); sh.classList.toggle('peek', s === 'peek'); sh.classList.toggle('full', s === 'full'); fabPos(); setTimeout(function () { map.invalidateSize(); }, 220); }
   function fabPos() { if (wide()) { $('fabs').style.bottom = ''; return; } $('fabs').style.bottom = ($('sheet').offsetHeight ? ('calc(var(--tab-h) + env(safe-area-inset-bottom) + ' + $('sheet').offsetHeight + 'px + 14px)') : ''); }
   $('handle').addEventListener('click', function () { var sh = $('sheet'); sheetState(sh.classList.contains('peek') ? '' : 'peek'); setTimeout(fabPos, 230); });
@@ -365,19 +392,19 @@
   window.addEventListener('resize', fabPos);
 
   // ---------- 내 위치 / 내 주변 ----------
-  function setCenter(ll, zoom) { center = ll; meMarker.setLatLng(ll); if (zoom) map.setView(ll, zoom); }
+  function setCenter(ll, zoom, gps) { center = ll; if (gps) { meMarker.setLatLng(ll); if (!map.hasLayer(meMarker)) meMarker.addTo(map); } if (zoom) map.setView(ll, zoom); }
   function locate(thenLoad) {
     $('loc').classList.add('busy');
     function done() { $('loc').classList.remove('busy'); }
     if (!navigator.geolocation) { done(); toast('이 브라우저는 위치 기능을 지원하지 않아요. 대전시청 기준으로 보여드려요.', true); located = false; chipText(); if (thenLoad) loadNearby(); return; }
     navigator.geolocation.getCurrentPosition(function (p) {
-      done(); located = true; chipText(); setCenter([p.coords.latitude, p.coords.longitude], 15); if (thenLoad) loadNearby();
+      done(); located = true; clearPlace(); chipText(); setCenter([p.coords.latitude, p.coords.longitude], 15, true); if (thenLoad) loadNearby();
     }, function () {
       done(); located = false; chipText(); toast('위치 권한이 없어서 대전시청 기준으로 보여드려요. 지도를 움직인 뒤 오른쪽 화살표 버튼을 누르면 그 주변을 찾아요.', true); if (thenLoad) loadNearby();
     }, { enableHighAccuracy: true, timeout: 8000 });
   }
   $('loc').addEventListener('click', function () { go('home'); locate(true); });
-  $('here').addEventListener('click', function () { go('home'); var c = map.getCenter(); located = false; setCenter([c.lat, c.lng], 0); chipText(); loadNearby(); });
+  $('here').addEventListener('click', function () { go('home'); var c = map.getCenter(); located = false; clearPlace(); setCenter([c.lat, c.lng], 0); chipText(); loadNearby(); });
 
   // ---------- 홈 시트: 주변 정류장 ----------
   var mode = 'nearby', nearData = null, lastBus = null; // lastBus = { bus, data } (검색 결과)
@@ -662,6 +689,44 @@
     }).catch(function () { if (mode === 'flow') $('list').innerHTML = '<li class="emptybox"><img src="/img/empty.png" alt="">서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.</li>'; });
   }
   $('flow').addEventListener('click', function () { if (mode === 'flow') { stopFlow(); sheetState(''); renderNearby(); } else showFlow(); });
+
+  // ---------- 주소로 찾기 ----------
+  function recents() { try { return JSON.parse(localStorage.getItem('recentAddr') || '[]'); } catch (e) { return []; } }
+  function addRecent(a) { var l = recents().filter(function (x) { return x.name !== a.name; }); l.unshift(a); try { localStorage.setItem('recentAddr', JSON.stringify(l.slice(0, 5))); } catch (e) {} }
+  function shortName(n) { var p = String(n).split(',').map(function (x) { return x.trim(); }).filter(Boolean); return (p.slice(0, 2).join(' ') || n).slice(0, 18); }
+  function addrCards(list, head) {
+    var box = $('addrres'); box.innerHTML = head ? '<div class="ahead">' + head + '</div>' : '';
+    list.forEach(function (a) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'acard';
+      b.innerHTML = I.pin + '<span>' + esc(a.name) + '</span>';
+      b.addEventListener('click', function () { selectAddr(a); });
+      box.appendChild(b);
+    });
+  }
+  function showRecents() { var r = recents(); if (r.length) addrCards(r, '최근 찾은 주소'); else $('addrres').innerHTML = '<div class="infobox">' + I.info + '<div>찾고 싶은 동네 주소를 넣으면,<br>그 주변 정류장과 달리는 버스를 보여 드려요.</div></div>'; }
+  function selectAddr(a) {
+    addRecent(a); addrLabel = shortName(a.name); located = false; setCenter([a.lat, a.lng], 0);
+    if (placeMarker) map.removeLayer(placeMarker);
+    placeMarker = L.marker([a.lat, a.lng], { icon: L.divIcon({ className: '', html: '<div class="place"><i></i></div>', iconSize: [34, 34], iconAnchor: [6, 32] }), interactive: false, zIndexOffset: 400 }).addTo(map);
+    chipText(); go('home'); map.setView([a.lat, a.lng], 16); toast(addrLabel + ' 주변을 찾아요.'); loadNearby();
+  }
+  $('goaddr').addEventListener('click', function () { go('addr'); showRecents(); setTimeout(function () { $('addr').focus(); }, 80); });
+  $('addr').addEventListener('input', function () { $('addrx').hidden = !$('addr').value; });
+  $('addrx').addEventListener('click', function () { $('addr').value = ''; $('addrx').hidden = true; $('addr').focus(); showRecents(); });
+  $('addrme').addEventListener('click', function () { clearPlace(); go('home'); locate(true); });
+  $('af').addEventListener('submit', function (e) {
+    e.preventDefault(); var q = $('addr').value.trim();
+    if (q.length < 2) { toast('주소를 두 글자 이상 입력해 주세요.', true); return; }
+    $('addrgo').disabled = true; $('addrres').innerHTML = '<div class="loading">주소를 찾는 중…</div>';
+    fetch('/api/geocode?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error) { $('addrres').innerHTML = '<div class="emptyfull"><img src="/img/empty.png" alt=""><br>' + esc(d.error) + '</div>'; return; }
+      var l = d.results || [];
+      if (!l.length) { $('addrres').innerHTML = '<div class="emptyfull"><img src="/img/empty.png" alt=""><br>주소를 찾지 못했어요.<br>동 이름이나 건물 이름까지만 넣어 보세요.<br>(예: 정자동 23-2, 서울역)</div>'; return; }
+      if (l.length === 1) { selectAddr(l[0]); return; }
+      addrCards(l, '맞는 주소를 골라 주세요');
+    }).catch(function () { $('addrres').innerHTML = '<div class="emptyfull"><img src="/img/empty.png" alt=""><br>서버에 연결하지 못했어요.<br>잠시 뒤 다시 시도해 주세요.</div>'; })
+      .then(function () { $('addrgo').disabled = false; });
+  });
 
   // ---------- 즐겨찾기 ----------
   function favs() { try { return JSON.parse(localStorage.getItem('favStops') || '[]'); } catch (e) { return []; } }
