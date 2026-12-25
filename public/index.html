@@ -73,7 +73,7 @@
   .legend .sp { display: inline-block; width: 12px; }
   .legend .guess { margin-top: 4px; font-size: 12px; }
   .liverow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: var(--bg); }
-  .liverow button { color: var(--pri); font-weight: 700; font-size: 13px; }
+  .liverow button { color: var(--pri); font-weight: 700; font-size: 13px; white-space: nowrap; flex: none; }
   .dirhead { padding: 8px 18px; font-size: 12.5px; font-weight: 700; background: var(--bg); border-left: 4px solid var(--pri); }
   .rstop { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 11px 18px; text-align: left; border-left: 4px solid var(--pri); }
   .seq { display: inline-block; min-width: 24px; margin-right: 8px; color: var(--sub); font-size: 12px; font-weight: 700; }
@@ -165,6 +165,16 @@
   #toast.on { opacity: 1; }
   #toast.err { background: rgba(190, 40, 40, .96); }
 
+  .fab.flow { background: var(--pri); color: #fff; }
+  .fab.flow.on { background: var(--red); }
+  .fbus { text-align: center; }
+  .fbus svg { margin: 0 auto; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
+  .fbus b { display: inline-block; margin-top: -2px; padding: 0 6px; border-radius: 9px; color: #fff; font-size: 11px; line-height: 16px; border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+  .fsum { padding: 12px 18px; }
+  .fsum .liverow { margin-top: 0; }
+  .fgrp { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 18px; text-align: left; }
+  .fgrp .rchip { font-size: 14px; padding: 4px 12px; border-radius: 14px; }
+  .fnote { padding: 8px 18px 12px; font-size: 12.5px; color: var(--sub); }
   /* 지도 핀 */
   .mpin { width: 36px; height: 36px; border-radius: 50% 50% 50% 8px; transform: rotate(-45deg); background: linear-gradient(145deg, #5c7cfa, #3b5bdb); border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(30, 50, 140, .4); display: grid; place-items: center; }
   .mpin svg { width: 19px; height: 19px; color: #fff; transform: rotate(45deg); }
@@ -203,6 +213,7 @@
   <div id="fabs">
     <button type="button" class="fab" id="loc" aria-label="내 위치로 이동"></button>
     <button type="button" class="fab" id="here" aria-label="지도 가운데 주변 다시 찾기"></button>
+    <button type="button" class="fab flow" id="flow" aria-label="지금 주변을 달리는 버스 한눈에 보기"></button>
   </div>
 
   <section id="sheet" aria-live="polite">
@@ -286,10 +297,11 @@
     info: S('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.1"/>'),
     up: S('<path d="M12 19V5M6 11l6-6 6 6"/>'),
     down: S('<path d="M12 5v14M6 13l6 6 6-6"/>'),
+    pulse: S('<path d="M3 12h4l2.500-6 4 12 2.500-6H21"/>'),
     map: S('<path d="M9 4L3 6.500v13L9 17l6 3 6-2.500v-13L15 7z"/><path d="M9 4v13M15 7v13"/>')
   };
   function put(el, name) { if (typeof el === 'string') el = $(el); el.innerHTML = I[name]; }
-  put('chipic', 'pin'); put('sbic', 'search'); put('goic', 'search'); put('loc', 'loc'); put('here', 'nav'); put('busx', 'x');
+  put('chipic', 'pin'); put('sbic', 'search'); put('goic', 'search'); put('loc', 'loc'); put('here', 'nav'); put('flow', 'pulse'); put('busx', 'x');
   Array.prototype.forEach.call(document.querySelectorAll('[data-back]'), function (b) { b.innerHTML = I.back; });
   var tabIc = { home: 'home', search: 'search', fav: 'star', set: 'gear' };
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.querySelector('.i').innerHTML = I[tabIc[b.dataset.tab]]; });
@@ -373,7 +385,7 @@
     $('stitle').textContent = title; var a = $('sact'); a.innerHTML = actHtml || '';
     var b = a.firstChild; if (b && actFn) b.addEventListener('click', actFn);
   }
-  function clearMap() { stopLayer.clearLayers(); busLayer.clearLayers(); pinById = {}; if (radiusCircle) { map.removeLayer(radiusCircle); radiusCircle = null; } stopLive(); }
+  function clearMap() { stopLayer.clearLayers(); busLayer.clearLayers(); pinById = {}; if (radiusCircle) { map.removeLayer(radiusCircle); radiusCircle = null; } stopLive(); stopFlow(); }
   function stopItem(s, withChips) {
     var li = document.createElement('li'); li.dataset.key = s.nodeId || (s.name + s.lat);
     var b = document.createElement('button'); b.type = 'button'; b.className = 'stopmain';
@@ -599,6 +611,57 @@
       live = { r: r, stops: stops, timer: setInterval(function () { if (!document.hidden) loadBuses(false); }, 30000) }; loadBuses(false);
     }).catch(function () { $('list').innerHTML = '<li class="emptybox">정류장을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</li>'; });
   }
+
+  // ---------- 내 주변 버스 한눈에 (흐름) ----------
+  var flowTimer = null, trails = {}, flowFirst = false;
+  function stopFlow() { if (flowTimer) { clearInterval(flowTimer); flowTimer = null; } $('flow').classList.remove('on'); }
+  function fbusIcon(b) {
+    var c = typeColor(b.type);
+    var svg = '<svg viewBox="0 0 24 24" width="28" height="28"><rect x="3" y="2.5" width="18" height="16" rx="3.5" fill="' + c + '" stroke="#fff" stroke-width="1.6"/><rect x="5.5" y="5" width="13" height="6.5" rx="1.2" fill="#fff"/><circle cx="8" cy="15" r="1.5" fill="#fff"/><circle cx="16" cy="15" r="1.5" fill="#fff"/></svg>';
+    return L.divIcon({ className: 'fbus', html: svg + '<b style="background:' + c + '">' + esc(b.routeNo) + '</b>', iconSize: [48, 44], iconAnchor: [24, 16], popupAnchor: [0, -14] });
+  }
+  function showFlow() {
+    go('home'); mode = 'flow'; clearMap(); stopFlow(); trails = {}; flowFirst = true; sheetState(''); fabSoon();
+    $('flow').classList.add('on');
+    radiusCircle = L.circle(center, { radius: radius, color: '#3b5bdb', weight: 1, fillOpacity: 0.05, interactive: false }).addTo(map);
+    setHead('지금 주변을 달리는 버스', '<button type="button" class="more">‹ 주변 정류장</button>', function () { stopFlow(); sheetState(''); renderNearby(); });
+    $('list').innerHTML = '<li class="loading">주변 버스를 찾는 중…</li>';
+    loadFlow(); flowTimer = setInterval(function () { if (mode !== 'flow') { stopFlow(); return; } if (!document.hidden) loadFlow(); }, 60000);
+  }
+  function loadFlow() {
+    fetch('/api/near-buses?lat=' + center[0] + '&lng=' + center[1] + '&radius=' + radius).then(function (r) { return r.json(); }).then(function (data) {
+      if (mode !== 'flow') return;
+      if (data.error) { $('list').innerHTML = '<li class="emptybox"><img src="/img/empty.png" alt="">' + esc(data.error) + '</li>'; return; }
+      if (data.demo) toast('샘플 데이터예요. 서버에 공공데이터 인증키를 넣으면 실제 버스가 나와요.');
+      busLayer.clearLayers(); stopLayer.clearLayers();
+      (data.stops || []).forEach(function (s) { L.circleMarker([s.lat, s.lng], { radius: 4, color: '#fff', weight: 2, fillColor: '#9aa6c8', fillOpacity: 1, interactive: false }).addTo(stopLayer); });
+      var bs = data.buses || [], pts = [center], markers = {};
+      bs.forEach(function (b) {
+        var key = b.id || (b.routeNo + b.plate), t = trails[key] || (trails[key] = []), last = t[t.length - 1];
+        if (!last || map.distance(last, [b.lat, b.lng]) > 5) t.push([b.lat, b.lng]); if (t.length > 6) t.shift();
+        if (t.length > 1) L.polyline(t, { color: typeColor(b.type), weight: 4, opacity: 0.55, dashArray: '2 8', lineCap: 'round' }).addTo(busLayer);
+        var m = L.marker([b.lat, b.lng], { icon: fbusIcon(b), zIndexOffset: 1000 }).bindPopup('<b>' + esc(b.routeNo) + '번</b>' + (b.plate ? ' · ' + esc(b.plate) : '') + '<br>' + (b.nodeName ? esc(b.nodeName) + (b.atStop ? ' 정차 중' : ' 근처') + '<br>' : '') + (b.to ? esc(b.to) + ' 방면<br>' : '') + '내 위치에서 ' + fmt(b.distance)).addTo(busLayer);
+        markers[key] = m; b._m = m; pts.push([b.lat, b.lng]);
+      });
+      var li = $('list'); li.innerHTML = '';
+      var sm = document.createElement('li'); sm.className = 'fsum';
+      var now = new Date().toLocaleTimeString('ko-KR');
+      sm.innerHTML = '<div class="liverow"><span>' + (bs.length ? '달리는 버스 ' + bs.length + '대 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 기준' : '지금 주변을 달리는 버스가 없어요 (' + now + ')') + '</span><button type="button" id="flowrefresh">새로고침</button></div>';
+      li.appendChild(sm); $('flowrefresh').addEventListener('click', function () { loadFlow(); });
+      var groups = {}; bs.forEach(function (b) { (groups[b.routeNo] = groups[b.routeNo] || []).push(b); });
+      Object.keys(groups).sort(function (a, b) { return groups[a][0].distance - groups[b][0].distance; }).forEach(function (no) {
+        var g = groups[no], near = g[0], row = document.createElement('li'), btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fgrp';
+        btn.innerHTML = '<span class="rchip" style="background:' + typeColor(near.type) + '">' + esc(no) + '</span><span><div class="nm" style="font-size:15px">' + g.length + '대 운행 중</div><div class="sub">가장 가까운 버스 ' + fmt(near.distance) + (near.nodeName ? ' · ' + esc(near.nodeName) + (near.atStop ? ' 정차' : ' 근처') : '') + '</div></span>';
+        btn.addEventListener('click', function () { map.setView([near.lat, near.lng], 17); near._m.openPopup(); });
+        row.appendChild(btn); li.appendChild(row);
+      });
+      var nt = document.createElement('li'); nt.className = 'fnote';
+      nt.innerHTML = (flowFirst ? '점선은 버스가 최근에 지나온 길이에요. 1분마다 새로 불러오면 길이 이어져 그려져요.<br>' : '') + (data.routesTotal > data.routesChecked ? '가까운 정류장의 노선 ' + data.routesChecked + '개만 봐요 (전체 ' + data.routesTotal + '개, 공공데이터 호출 횟수를 아끼려고요).' : '주변 정류장의 노선 ' + data.routesChecked + '개를 봤어요.') + (data.failed ? ' 일부 노선(' + data.failed + '개)은 불러오지 못했어요.' : '');
+      li.appendChild(nt); flowFirst = false;
+      if (!trails.__fit) { fit(pts, 17); trails.__fit = true; }
+    }).catch(function () { if (mode === 'flow') $('list').innerHTML = '<li class="emptybox"><img src="/img/empty.png" alt="">서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.</li>'; });
+  }
+  $('flow').addEventListener('click', function () { if (mode === 'flow') { stopFlow(); sheetState(''); renderNearby(); } else showFlow(); });
 
   // ---------- 즐겨찾기 ----------
   function favs() { try { return JSON.parse(localStorage.getItem('favStops') || '[]'); } catch (e) { return []; } }
