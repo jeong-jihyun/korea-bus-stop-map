@@ -639,7 +639,12 @@
     if (!c.length) return -1;
     if (preferDir != null) { var f = c.filter(function (i) { return !!stops[i].dir === !!preferDir; }); if (f.length) c = f; }
     if (prev != null && prev >= 0) { c.sort(function (x, y) { return Math.abs(x - prev) - Math.abs(y - prev); }); }
-    return c[0];
+    var i0 = c[0], nx = stops[i0 + 1];
+    if (nx && !!nx.dir === !!stops[i0].dir && b.lat != null && b.lng != null) {
+      var dc = distM(b.lat, b.lng, stops[i0].lat, stops[i0].lng), dn = distM(b.lat, b.lng, nx.lat, nx.lng);
+      if (dn < dc && dn < 400) return i0 + 1;
+    }
+    return i0;
   }
   var lastBuses = [];
   function loadBuses(manual) {
@@ -751,7 +756,7 @@
     ride = { plate: b.plate, rid: rc.r.routeId, city: rc.r.cityCode, r: rc.r, stops: rc.stops, dir: dir, bi: b.idx, idx: b.idx, lastMove: Date.now() };
     if (rc.dir !== dir) { rc.dir = dir; drawRoute(true); }
     speak(rc.r.routeNo + '번 버스 탑승을 표시했어요.');
-    clearInterval(rideTimer); rideTimer = setInterval(pollRide, 20000);
+    clearInterval(rideTimer); rideTimer = setInterval(pollRide, 15000);
     takeLock(); drawRide(); paintRoute(); aRender(null); scrollToHere(true); loadBuses(false);
     toast(rc.r.routeNo + '번 버스에 탑승했어요. 도착 정류장의 "도착"을 눌러 알림을 켜세요.');
   }
@@ -770,7 +775,8 @@
     fetch('/api/buses?city=' + encodeURIComponent(r.city) + '&routeId=' + encodeURIComponent(r.rid)).then(function (x) { return x.json(); }).then(function (data) {
       if (ride !== r) return;
       var b = (data.buses || []).filter(function (x) { return x.plate === r.plate; })[0];
-      if (!b) { aRender(null, '버스 위치를 잠시 못 찾았어요'); return; }
+      if (!b) { aRender(null, '버스 위치를 잠시 못 찾았어요 · 다시 찾는 중'); return; }
+      r.seen = Date.now();
       var i = busIdx(r.stops, b, r.dir, r.idx); if (i < 0) return;
       lastBuses = lastBuses.filter(function (x) { return x.plate !== b.plate; }); b.idx = i; lastBuses.push(b);
       rideMove(i); paintRoute();
@@ -975,7 +981,7 @@
     var rn = ride ? ride.r.routeNo + '번 탑승 중' : '';
     $('atitle').textContent = alarm ? (rn ? rn + ' → 도착 ' + alarm.s.name : '내릴 곳 · ' + alarm.s.name) : rn;
     var parts = [];
-    if (ride && ride.idx != null) parts.push('지금 ' + ride.stops[ride.idx].name);
+    if (ride && ride.idx != null) parts.push('지금 ' + ride.stops[ride.idx].name + (ride.seen ? ' (' + new Date(ride.seen).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' 확인)' : ''));
     if (alarm && alarm.rem != null) parts.push(alarm.rem > 0 ? '정류장 ' + alarm.rem + '개 남음' : alarm.rem === 0 ? '도착' : '지나쳤어요');
     if (alarm && d != null && !(ride && alarm.rid === ride.rid)) parts.push(d <= 80 ? '도착했어요' : aText(d));
     if (!alarm) parts.push('도착 정류장을 골라 주세요');
