@@ -177,7 +177,16 @@
   .alarmbtn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 48px; margin-top: 12px; border-radius: 14px; background: #fff4e6; color: #d9480f; font-weight: 800; font-size: 16px; border: 1.5px solid #ffd8a8; }
   .rstop-wrap { display: flex; align-items: stretch; gap: 6px; }
   .rstop-wrap .rstop { flex: 1; min-width: 0; }
-  .ralarm { flex: 0 0 auto; width: 48px; border-radius: 12px; background: #fff4e6; color: #d9480f; font-size: 18px; border: 1.5px solid #ffd8a8; }
+  .rpick { flex: 0 0 auto; width: 46px; border-radius: 12px; font-size: 13px; font-weight: 800; border: 1.5px solid; line-height: 1.2; }
+  .rpick.rb { background: #ebfbee; color: #2b8a3e; border-color: #b2f2bb; }
+  .rpick.ra { background: #fff4e6; color: #d9480f; border-color: #ffd8a8; }
+  .rpick.on.rb { background: #2b8a3e; color: #fff; border-color: #2b8a3e; }
+  .rpick.on.ra { background: #d9480f; color: #fff; border-color: #d9480f; }
+  .rstop-wrap.tm .rstop { background: #f3f6ff; }
+  .rstop-wrap.tb .rstop { background: #ebfbee; }
+  .rstop-wrap.ta .rstop { background: #fff4e6; }
+  .tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 8px; font-size: 11px; font-weight: 800; color: #fff; vertical-align: middle; }
+  .tag.b { background: #2b8a3e; } .tag.a { background: #d9480f; }
   #toast { position: absolute; z-index: 2000; left: 50%; width: max-content; bottom: calc(var(--tab-h) + 24px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: min(92vw, 440px); padding: 11px 16px; border-radius: 14px; background: rgba(27, 37, 89, .94); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; opacity: 0; transition: opacity .2s; }
   #toast.on { opacity: 1; }
   #toast.err { background: rgba(190, 40, 40, .96); }
@@ -633,7 +642,8 @@
       var lg = document.createElement('li'); lg.className = 'legend';
       lg.innerHTML = '<i style="background:' + DIRC[0] + '"></i>' + (hasTwo ? esc(lastOf[0].name) + ' 방면' : '정방향') + (hasTwo ? '<span class="sp"></span><i style="background:' + DIRC[1] + '"></i>' + esc(lastOf[1].name) + ' 방면 (반대 방향)' : '') + (data.dirGuess ? '<div class="guess">방향은 정류장 순서로 나눈 추정이에요. 실제와 조금 다를 수 있어요.</div>' : '') + '<div class="liverow"><span id="livestat">버스 위치 불러오는 중…</span><button type="button" id="liverefresh">새로고침</button></div>';
       $('list').appendChild(lg); $('liverefresh').addEventListener('click', function () { loadBuses(true); });
-      var pts = [], seg = [], segDir = 0, prevDir = null;
+      var pts = [], seg = [], segDir = 0, prevDir = null, rowEls = [];
+      trip = { r: r, stops: stops, bi: null, ai: null, rows: rowEls };
       function flush() { if (seg.length > 1) L.polyline(seg, { color: DIRC[segDir], weight: 5, opacity: 0.8 }).addTo(stopLayer); }
       stops.forEach(function (s, i) {
         var d = s.dir ? 1 : 0; pts.push([s.lat, s.lng]);
@@ -645,8 +655,10 @@
         b.innerHTML = '<span><span class="seq">' + (i + 1) + '</span><span class="nm" style="font-size:15px">' + esc(s.name) + '</span></span><span class="sub">' + (s.no ? esc(s.no) : '') + '</span>';
         b.addEventListener('click', function () { map.setView([s.lat, s.lng], 17); m.openPopup(); });
         var wrap = document.createElement('div'); wrap.className = 'rstop-wrap'; wrap.appendChild(b);
-        var ab = document.createElement('button'); ab.type = 'button'; ab.className = 'ralarm'; ab.title = '여기서 내릴 때 알려줘'; ab.setAttribute('aria-label', s.name + ' 도착 알림'); ab.textContent = '🔔';
-        ab.addEventListener('click', function () { startAlarm(s); }); wrap.appendChild(ab);
+        function pick(kind, txt) { var x = document.createElement('button'); x.type = 'button'; x.className = 'rpick ' + kind; x.textContent = txt; x.setAttribute('aria-label', s.name + ' ' + txt + ' 정류장'); return x; }
+        var pb = pick('rb', '출발'), pa = pick('ra', '도착');
+        pb.addEventListener('click', function () { pickBoard(i); }); pa.addEventListener('click', function () { pickAlight(i); });
+        wrap.appendChild(pb); wrap.appendChild(pa); rowEls[i] = { wrap: wrap, nm: b.querySelector('.nm'), pb: pb, pa: pa };
         li.appendChild(wrap); $('list').appendChild(li);
       });
       flush(); fit(pts);
@@ -810,6 +822,32 @@
   });
 
 
+
+  // ---------- 출발 → 도착 구간 ----------
+  var trip = null;
+  function paintTrip() {
+    if (!trip) return;
+    trip.rows.forEach(function (w, i) {
+      var inSeg = trip.bi != null && trip.ai != null && i > trip.bi && i < trip.ai;
+      w.wrap.className = 'rstop-wrap' + (i === trip.bi ? ' tb' : '') + (i === trip.ai ? ' ta' : '') + (inSeg ? ' tm' : '');
+      w.pb.classList.toggle('on', i === trip.bi); w.pa.classList.toggle('on', i === trip.ai);
+      var old = w.nm.querySelector('.tag'); if (old) old.remove();
+      if (i === trip.bi || i === trip.ai) { var t = document.createElement('span'); t.className = 'tag ' + (i === trip.bi ? 'b' : 'a'); t.textContent = i === trip.bi ? '출발' : '도착'; w.nm.appendChild(t); }
+    });
+  }
+  function segOk() { return trip.bi == null || trip.ai == null || (trip.ai > trip.bi && !!trip.stops[trip.ai].dir === !!trip.stops[trip.bi].dir); }
+  function pickBoard(i) {
+    trip.bi = trip.bi === i ? null : i;
+    if (!segOk()) { trip.ai = null; stopAlarm(true); toast('도착 정류장은 출발 정류장보다 뒤, 같은 방향이어야 해요. 도착을 다시 골라 주세요.', true); }
+    paintTrip();
+  }
+  function pickAlight(i) {
+    if (trip.bi != null && i === trip.bi) { toast('출발과 도착이 같아요. 다른 정류장을 골라 주세요.', true); return; }
+    var prev = trip.ai; trip.ai = i;
+    if (!segOk()) { trip.ai = prev; toast('도착 정류장은 출발 정류장보다 뒤, 같은 방향이어야 해요.', true); return; }
+    paintTrip(); startAlarm(trip.stops[i], { stops: trip.stops, bi: trip.bi, ai: i, r: trip.r });
+  }
+
   // ---------- 내릴 정류장 도착 알림 (소리·진동·AI 음성, 무료) ----------
   // 폰의 위치(GPS)와 내릴 정류장 거리만 비교하므로 공공데이터 호출 횟수를 쓰지 않아요. 화면이 켜져 있어야 해요.
   var alarm = null, wakeLock = null, audioCtx = null;
@@ -836,26 +874,34 @@
   function alert3(text) { beep(); buzz(); setTimeout(function () { speak(text); }, 700); }
   function aText(m) { return m >= 1000 ? (m / 1000).toFixed(1) + 'km' : m + 'm'; }
   function distM(a, b, c, d) { var R = 6371000, r = Math.PI / 180, dl = (c - a) * r, dn = (d - b) * r; var x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return Math.round(2 * R * Math.asin(Math.sqrt(x))); }
+  function remainStops(pos) {
+    var t = alarm.trip; if (!t) return null;
+    var lo = t.bi != null ? t.bi : 0, best = -1, bd = 1e9;
+    for (var i = lo; i <= t.ai; i++) { var q = t.stops[i]; if (!!q.dir !== !!t.stops[t.ai].dir) continue; var dd = distM(pos.coords.latitude, pos.coords.longitude, q.lat, q.lng); if (dd < bd) { bd = dd; best = i; } }
+    return best < 0 || bd > 800 ? null : t.ai - best;
+  }
   function aRender(d) {
     $('alarmbar').hidden = !alarm; if (!alarm) return;
-    $('atitle').textContent = '내릴 곳 · ' + alarm.s.name;
-    $('asub').textContent = d == null ? '내 위치를 찾는 중…' : (d <= 80 ? '도착했어요' : '남은 거리 약 ' + aText(d));
+    var t = alarm.trip, bn = t && t.bi != null ? t.stops[t.bi].name : null;
+    $('atitle').textContent = bn ? '출발 ' + bn + ' → 도착 ' + alarm.s.name : '내릴 곳 · ' + alarm.s.name;
+    var rem = alarm.rem != null ? ' · 정류장 ' + (alarm.rem > 0 ? alarm.rem + '개 남음' : '도착') : '';
+    $('asub').textContent = d == null ? '내 위치를 찾는 중…' : (d <= 80 ? '도착했어요' : '남은 거리 약 ' + aText(d) + rem);
     $('alarmbar').classList.toggle('near', alarm.stage >= 1);
   }
   function aUpdate(pos) {
     if (!alarm) return;
     var d = distM(pos.coords.latitude, pos.coords.longitude, alarm.s.lat, alarm.s.lng), name = alarm.s.name;
-    alarm.last = d; aRender(d);
+    alarm.last = d; alarm.rem = remainStops(pos); aRender(d);
     // 단계: 0 대기 → 1 곧 도착(600m 이내) → 2 도착(200m 이내). 한 번 울린 단계는 다시 울리지 않아요.
     if (d <= 200 && alarm.stage < 2) { alarm.stage = 2; alert3(name + ' 정류장에 도착했어요. 내리세요.'); setTimeout(stopAlarm, 20000); }
     else if (d <= 600 && alarm.stage < 1) { alarm.stage = 1; alert3('곧 ' + name + ' 정류장에 도착해요. 내릴 준비를 하세요.'); }
     aRender(d);
   }
   function takeLock() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }, function () {}); } catch (e) {} }
-  function startAlarm(s) {
+  function startAlarm(s, tr) {
     if (!navigator.geolocation) { toast('이 폰에서는 위치를 쓸 수 없어요.', true); return; }
     stopAlarm(true);
-    alarm = { s: s, stage: 0, last: null, watch: null };
+    alarm = { s: s, stage: 0, last: null, watch: null, trip: tr || null, rem: null };
     // 사용자가 누른 순간에 소리·음성을 한 번 내서 폰이 이후 알림 소리를 막지 않게 해요.
     try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.resume) audioCtx.resume(); } catch (e) {}
     speak(s.name + ' 정류장 도착 알림을 켰어요. 화면을 켜 두세요.');
