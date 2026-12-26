@@ -690,7 +690,7 @@
       var keep = ride && ride.rid === r.routeId ? ride.dir : 0;
       rc = { r: r, stops: stops, lastOf: lastOf, hasTwo: !!lastOf[1], dir: keep, guess: data.dirGuess, rows: {}, ai: alarm && alarm.ai != null && alarm.rid === r.routeId ? alarm.ai : null };
       drawRoute(true);
-      live = { r: r, stops: stops, timer: setInterval(function () { if (!document.hidden) loadBuses(false); }, 30000) }; loadBuses(false);
+      live = { r: r, stops: stops, timer: setInterval(function () { if (!document.hidden) loadBuses(false); }, 25000) }; loadBuses(false);
     }).catch(function (e) { routeFail(r, '정류장을 불러오지 못했어요.'); try { console.error(e); } catch (x) {} });
   }
   function routeFail(r, msg) {
@@ -768,7 +768,7 @@
     ride = { plate: b.plate, rid: rc.r.routeId, city: rc.r.cityCode, r: rc.r, stops: rc.stops, dir: dir, bi: b.idx, idx: b.idx, lastMove: Date.now() };
     if (rc.dir !== dir) { rc.dir = dir; drawRoute(true); }
     speak(rc.r.routeNo + '번 버스 탑승을 표시했어요.');
-    clearInterval(rideTimer); rideTimer = setInterval(pollRide, 15000);
+    clearInterval(rideTimer); rideTimer = setInterval(pollRide, 10000);
     takeLock(); drawRide(); paintRoute(); aRender(null); scrollToHere(true); loadBuses(false);
     toast(rc.r.routeNo + '번 버스에 탑승했어요. 도착 정류장의 "도착"을 눌러 알림을 켜세요.');
   }
