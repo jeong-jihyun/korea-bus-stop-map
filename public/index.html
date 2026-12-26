@@ -184,7 +184,12 @@
   .alarmbtn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 48px; margin-top: 12px; border-radius: 14px; background: #fff4e6; color: #d9480f; font-weight: 800; font-size: 16px; border: 1.5px solid #ffd8a8; }
   /* 노선 정류장 줄: 칸 너비·줄 높이를 고정해서 이름 길이나 표시 때문에 레이아웃이 흔들리지 않게 */
   .rsticky { position: sticky; top: 0; z-index: 3; background: #fff; }
-  .rsticky .rhead { padding: 8px 18px 6px; height: 56px; }
+  .rsticky .rhead { padding: 8px 18px 6px; height: 64px; }
+  .rinfo { flex: 1; min-width: 0; }
+  .rtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .rtop #liverefresh { flex: none; height: 30px; padding: 0 12px; border-radius: 15px; background: #fff; border: 1.5px solid #cfd8ff; color: var(--pri); font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .rtop #liverefresh:disabled { opacity: .6; }
+  .rinfo .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dirtabs { display: flex; gap: 8px; padding: 0 18px 8px; }
   .dirtab { flex: 1 1 0; min-width: 0; height: 40px; padding: 0 8px; border-radius: 12px; background: var(--bg); color: var(--sub); font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1.5px solid transparent; }
   .dirtab.on { background: #fff; border-color: currentColor; box-shadow: 0 2px 8px rgba(40, 60, 140, .12); }
@@ -695,12 +700,12 @@
   function drawRoute(refit) {
     var r = rc.r, stops = rc.stops, d = rc.dir; $('list').innerHTML = ''; stopLayer.clearLayers(); rc.rows = {};
     var st = document.createElement('li'); st.className = 'rsticky';
-    st.innerHTML = '<div class="rhead"><span class="rnum" style="color:' + typeColor(r.type) + '">' + esc(r.routeNo) + '</span><span><span class="badge">' + esc(r.type || '버스') + '</span><div class="sub">' + esc(r.from || '') + ' → ' + esc(r.to || '') + '</div></span></div>' +
+    st.innerHTML = '<div class="rhead"><span class="rnum" style="color:' + typeColor(r.type) + '">' + esc(r.routeNo) + '</span><span class="rinfo"><span class="rtop"><span class="badge">' + esc(r.type || '버스') + '</span><button type="button" id="liverefresh">↻ 새로고침</button></span><div class="sub">' + esc(r.from || '') + ' → ' + esc(r.to || '') + '</div></span></div>' +
       (rc.hasTwo ? '<div class="dirtabs"><button type="button" class="dirtab d0' + (d === 0 ? ' on' : '') + '" data-d="0">정방향 · ' + esc(rc.lastOf[0].name) + ' 방면</button><button type="button" class="dirtab d1' + (d === 1 ? ' on' : '') + '" data-d="1">반대 · ' + esc(rc.lastOf[1].name) + ' 방면</button></div>' : '');
     $('list').appendChild(st);
     Array.prototype.forEach.call(st.querySelectorAll('.dirtab'), function (b) { b.addEventListener('click', function () { rc.dir = +b.dataset.d; drawRoute(true); }); });
     var lg = document.createElement('li'); lg.className = 'legend';
-    lg.innerHTML = (rc.guess ? '<div class="guess">방향은 정류장 순서로 나눈 추정이에요. 실제와 조금 다를 수 있어요.</div>' : '') + '<div class="liverow"><span id="livestat">버스 위치 불러오는 중…</span><button type="button" id="liverefresh">↻ 새로고침</button></div><div class="guess" style="margin-top:6px">탈 정류장 줄에 🚌가 보이면 눌러서 <b>탑승</b>, 내릴 곳은 <b>도착</b>을 눌러요.</div>';
+    lg.innerHTML = (rc.guess ? '<div class="guess">방향은 정류장 순서로 나눈 추정이에요. 실제와 조금 다를 수 있어요.</div>' : '') + '<div class="liverow"><span id="livestat">버스 위치 불러오는 중…</span></div><div class="guess" style="margin-top:6px">탈 정류장 줄에 🚌가 보이면 눌러서 <b>탑승</b>, 내릴 곳은 <b>도착</b>을 눌러요.</div>';
     $('list').appendChild(lg); $('liverefresh').addEventListener('click', function () { var b = $('liverefresh'); b.disabled = true; b.textContent = '↻ 불러오는 중…'; setTimeout(function () { var x = $('liverefresh'); if (x) { x.disabled = false; x.textContent = '↻ 새로고침'; } }, 2500); loadBuses(true); if (ride) pollRide(); });
     var pts = [], n = 0;
     stops.forEach(function (s, i) {
