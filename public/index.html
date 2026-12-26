@@ -30,9 +30,11 @@
   .chip-loc { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); font-weight: 700; font-size: 14px; }
   .chip-loc svg { width: 18px; height: 18px; color: var(--pri); }
   .chip-loc select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  .toprow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toprow { display: flex; gap: 8px; flex-wrap: nowrap; }
+  .toprow .chip-loc:first-child { flex: 1 1 auto; min-width: 0; }
+  .toprow .chip-loc:not(:first-child) { flex: none; }
   .addrbtn svg { width: 18px; height: 18px; color: var(--pri); }
-  .chip-loc #chiptxt { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip-loc #chiptxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .searchbar { display: flex; align-items: center; gap: 10px; width: 100%; height: 50px; margin-top: 10px; padding: 0 16px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); color: #8a93ad; font-size: 15px; text-align: left; }
   .searchbar svg { width: 20px; height: 20px; color: var(--ink); flex: none; }
 
@@ -169,24 +171,43 @@
 
   #alarmbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 10px 10px 10px 14px; border-radius: 18px; background: #1b2559; color: #fff; box-shadow: 0 6px 18px rgba(27, 37, 89, .32); }
   #alarmbar[hidden] { display: none; }
+  #alarmbar { height: 62px; box-sizing: border-box; position: absolute; left: 12px; right: 12px; top: 100%; margin: 8px 0 0; pointer-events: auto; }
   #alarmbar .at { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+  #alarmbar .at span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #alarmbar .at b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #alarmbar button { height: 38px; min-width: 38px; padding: 0 12px; border-radius: 12px; background: rgba(255, 255, 255, .16); color: #fff; font-weight: 800; font-size: 14px; }
   #alarmbar.near { background: #d9480f; animation: apulse 1s ease-in-out infinite; }
   @keyframes apulse { 50% { filter: brightness(1.25); } }
   .alarmbtn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 48px; margin-top: 12px; border-radius: 14px; background: #fff4e6; color: #d9480f; font-weight: 800; font-size: 16px; border: 1.5px solid #ffd8a8; }
-  .rstop-wrap { display: flex; align-items: stretch; gap: 6px; }
-  .rstop-wrap .rstop { flex: 1; min-width: 0; }
-  .rpick { flex: 0 0 auto; width: 46px; border-radius: 12px; font-size: 13px; font-weight: 800; border: 1.5px solid; line-height: 1.2; }
-  .rpick.rb { background: #ebfbee; color: #2b8a3e; border-color: #b2f2bb; }
-  .rpick.ra { background: #fff4e6; color: #d9480f; border-color: #ffd8a8; }
-  .rpick.on.rb { background: #2b8a3e; color: #fff; border-color: #2b8a3e; }
-  .rpick.on.ra { background: #d9480f; color: #fff; border-color: #d9480f; }
-  .rstop-wrap.tm .rstop { background: #f3f6ff; }
-  .rstop-wrap.tb .rstop { background: #ebfbee; }
-  .rstop-wrap.ta .rstop { background: #fff4e6; }
-  .tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 8px; font-size: 11px; font-weight: 800; color: #fff; vertical-align: middle; }
+  /* 노선 정류장 줄: 칸 너비·줄 높이를 고정해서 이름 길이나 표시 때문에 레이아웃이 흔들리지 않게 */
+  .rsticky { position: sticky; top: 0; z-index: 3; background: #fff; }
+  .rsticky .rhead { padding: 8px 18px 6px; height: 56px; }
+  .dirtabs { display: flex; gap: 8px; padding: 0 18px 8px; }
+  .dirtab { flex: 1 1 0; min-width: 0; height: 40px; padding: 0 8px; border-radius: 12px; background: var(--bg); color: var(--sub); font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1.5px solid transparent; }
+  .dirtab.on { background: #fff; border-color: currentColor; box-shadow: 0 2px 8px rgba(40, 60, 140, .12); }
+  .dirtab.d0.on { color: #3b5bdb; } .dirtab.d1.on { color: #d6336c; }
+  .rrow { display: grid; grid-template-columns: 4px 30px minmax(0, 1fr) 54px 40px 50px; align-items: center; column-gap: 4px; height: 56px; padding-right: 8px; overflow: hidden; }
+  .rrow .bar { align-self: stretch; }
+  .rrow .seq { margin: 0; min-width: 0; text-align: right; padding-right: 4px; }
+  .rrow .nmbtn { min-width: 0; height: 100%; text-align: left; display: flex; align-items: center; }
+  .rrow .nm2 { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 700; font-size: 15px; }
+  .rrow .nm2 .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .rrow .no { color: var(--sub); font-size: 12px; text-align: right; white-space: nowrap; }
+  .rrow .bslot, .rrow .abtn { height: 40px; border-radius: 12px; font-size: 13px; font-weight: 800; border: 1.5px solid transparent; }
+  .rrow .bslot { visibility: hidden; font-size: 18px; background: #ebfbee; border-color: #b2f2bb; color: #2b8a3e; }
+  .rrow .bslot.has { visibility: visible; }
+  .rrow .bslot.mine { background: #2b8a3e; color: #fff; border-color: #2b8a3e; }
+  .rrow .abtn { background: #fff4e6; color: #d9480f; border-color: #ffd8a8; }
+  .rrow .abtn.on { background: #d9480f; color: #fff; border-color: #d9480f; }
+  .rrow.tm { background: #f3f6ff; } .rrow.ta { background: #fff4e6; } .rrow.pass { opacity: .5; } .rrow.here { background: #ebfbee; }
+  .tag { flex: none; padding: 1px 7px; border-radius: 8px; font-size: 11px; font-weight: 800; color: #fff; white-space: nowrap; }
   .tag.b { background: #2b8a3e; } .tag.a { background: #d9480f; }
+  #buspick { position: absolute; z-index: 2100; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86vw, 340px); padding: 16px; border-radius: 18px; background: #fff; box-shadow: 0 12px 40px rgba(20, 30, 80, .3); }
+  #buspick[hidden] { display: none; }
+  #buspick h3 { margin: 0 0 10px; font-size: 16px; }
+  #buspick button { display: block; width: 100%; height: 46px; margin-top: 8px; border-radius: 12px; background: #ebfbee; color: #2b8a3e; font-weight: 800; }
+  #buspick button.x { background: var(--bg); color: var(--sub); }
+  .ridebus { text-align: center; }
   #toast { position: absolute; z-index: 2000; left: 50%; width: max-content; bottom: calc(var(--tab-h) + 24px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: min(92vw, 440px); padding: 11px 16px; border-radius: 14px; background: rgba(27, 37, 89, .94); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; opacity: 0; transition: opacity .2s; }
   #toast.on { opacity: 1; }
   #toast.err { background: rgba(190, 40, 40, .96); }
@@ -313,6 +334,7 @@
     <button type="button" data-tab="fav"><span class="i"></span>즐겨찾기</button>
     <button type="button" data-tab="set"><span class="i"></span>설정</button>
   </nav>
+  <div id="buspick" hidden></div>
   <div id="toast" role="status"></div>
 </div>
 
@@ -603,12 +625,23 @@
   });
 
   // ---------- 노선 보기 (방향별 색, 실시간 버스) ----------
-  var DIRC = ['#3b5bdb', '#d6336c'], live = null;
-  function stopLive() { if (live && live.timer) clearInterval(live.timer); live = null; busLayer.clearLayers(); }
-  function busIcon(color) {
+  var DIRC = ['#3b5bdb', '#d6336c'], live = null, rc = null, ride = null, rideTimer = null, rideLayer = L.layerGroup().addTo(map), lastTouch = 0;
+  function stopLive() { if (live && live.timer) clearInterval(live.timer); live = null; rc = null; busLayer.clearLayers(); }
+  function busIcon(color, mine) {
     var svg = '<svg viewBox="0 0 24 24" width="32" height="32"><rect x="3" y="2.5" width="18" height="16" rx="3.5" fill="' + color + '" stroke="#fff" stroke-width="1.6"/><rect x="5.5" y="5" width="13" height="6.5" rx="1.2" fill="#fff"/><circle cx="8" cy="15" r="1.5" fill="#fff"/><circle cx="16" cy="15" r="1.5" fill="#fff"/><rect x="5" y="18.5" width="3.4" height="3" rx="1" fill="#222"/><rect x="15.6" y="18.5" width="3.4" height="3" rx="1" fill="#222"/></svg>';
-    return L.divIcon({ className: 'busicon', html: svg, iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -14] });
+    if (mine) svg = '<div style="width:46px;height:46px;margin:-7px;border-radius:50%;background:rgba(43,138,62,.25);border:3px solid #2b8a3e;display:grid;place-items:center">' + svg + '</div><b style="position:absolute;left:50%;top:-20px;transform:translateX(-50%);background:#2b8a3e;color:#fff;font-size:11px;padding:1px 7px;border-radius:8px;white-space:nowrap">탑승 중</b>';
+    return L.divIcon({ className: 'busicon ridebus', html: svg, iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -14] });
   }
+  // 버스 한 대가 노선의 몇 번째 정류장에 있는지 (정류장 번호가 같아도 방향이 다르면 다른 정류장이라서, 방향과 이전 위치를 함께 본다)
+  function busIdx(stops, b, preferDir, prev) {
+    var c = [];
+    stops.forEach(function (s, i) { if ((b.nodeId && s.nodeId === b.nodeId) || (b.order && s.order === b.order)) c.push(i); });
+    if (!c.length) return -1;
+    if (preferDir != null) { var f = c.filter(function (i) { return !!stops[i].dir === !!preferDir; }); if (f.length) c = f; }
+    if (prev != null && prev >= 0) { c.sort(function (x, y) { return Math.abs(x - prev) - Math.abs(y - prev); }); }
+    return c[0];
+  }
+  var lastBuses = [];
   function loadBuses(manual) {
     if (!live) return; var c = live, r = c.r;
     var st = $('livestat'); if (manual && st) st.textContent = '버스 위치 불러오는 중…';
@@ -616,54 +649,140 @@
       if (live !== c) return; busLayer.clearLayers();
       var s2 = $('livestat'); if (!s2) return;
       if (data.error) { s2.textContent = '실시간 버스 위치를 불러오지 못했어요.' + (/활용신청|인증/.test(data.error) ? ' (버스 위치 서비스 활용신청이 필요해요)' : ''); return; }
-      var list = data.buses || [];
-      list.forEach(function (b) {
-        var near = c.stops.filter(function (s) { return (b.nodeId && s.nodeId === b.nodeId) || (b.order && s.order === b.order); })[0];
-        var dir = near ? near.dir : 0, nm = b.nodeName || (near && near.name) || '';
+      lastBuses = (data.buses || []).map(function (b) { b.idx = busIdx(c.stops, b, ride && ride.plate === b.plate ? ride.dir : null, ride && ride.plate === b.plate ? ride.idx : null); return b; });
+      lastBuses.forEach(function (b) {
+        var near = b.idx >= 0 ? c.stops[b.idx] : null, dir = near ? near.dir : 0, nm = b.nodeName || (near && near.name) || '';
         var pos = (b.lat != null && b.lng != null) ? [b.lat, b.lng] : (near ? [near.lat, near.lng] : null); if (!pos) return;
-        L.marker(pos, { icon: busIcon(DIRC[dir ? 1 : 0]), zIndexOffset: 1000 }).bindPopup('<b>' + esc(r.routeNo) + '번</b>' + (b.plate ? ' · ' + esc(b.plate) : '') + (nm ? '<br>' + esc(nm) + (b.atStop ? ' 정차 중' : ' 지나는 중') : '') + '<br>' + (dir ? '반대 방향' : '정방향') + (b.lowFloor ? ' · 저상' : '') + (b.full ? ' · 혼잡' : '')).addTo(busLayer);
+        var mine = !!(ride && ride.plate === b.plate);
+        var m = L.marker(pos, { icon: busIcon(DIRC[dir ? 1 : 0], mine), zIndexOffset: mine ? 2000 : 1000 }).addTo(busLayer);
+        m.bindTooltip(esc(r.routeNo) + '번 ' + (nm ? esc(nm) : ''), { direction: 'top', offset: [0, -14] });
+        m.on('click', function () { boardBus(b); });
       });
+      if (ride && ride.plate) { var mb = lastBuses.filter(function (b) { return b.plate === ride.plate; })[0]; if (mb && mb.idx >= 0) rideMove(mb.idx); }
+      paintRoute();
       var t = new Date();
-      s2.textContent = list.length ? ('지금 달리는 버스 ' + list.length + '대 · ' + t.toLocaleTimeString('ko-KR') + ' 기준') : '지금 운행 중인 버스가 없어요 (' + t.toLocaleTimeString('ko-KR') + ')';
+      s2.textContent = lastBuses.length ? ('지금 달리는 버스 ' + lastBuses.length + '대 · ' + t.toLocaleTimeString('ko-KR') + ' 기준') : '지금 운행 중인 버스가 없어요 (' + t.toLocaleTimeString('ko-KR') + ')';
     }).catch(function () { var s3 = $('livestat'); if (s3) s3.textContent = '실시간 버스 위치를 불러오지 못했어요.'; });
   }
+
+  // ---------- 노선 화면 ----------
   function showRoute(r) {
     go('home'); mode = 'route'; sheetState(''); fabSoon(); clearMap(); $('list').innerHTML = '<li class="loading">노선을 불러오는 중…</li>';
     setHead(r.routeNo + '번 노선', '<button type="button" class="more">‹ 검색 결과</button>', function () { go('search'); });
     fetch('/api/route-stops?v=2&city=' + encodeURIComponent(r.cityCode) + '&routeId=' + encodeURIComponent(r.routeId)).then(function (x) { return x.json(); }).then(function (data) {
       if (mode !== 'route') return;
       if (data.error) { $('list').innerHTML = '<li class="emptybox">' + esc(data.error) + '</li>'; return; }
-      var stops = data.stops || []; $('list').innerHTML = '';
+      var stops = data.stops || [];
       var lastOf = [null, null]; stops.forEach(function (s) { lastOf[s.dir ? 1 : 0] = s; });
-      var hasTwo = !!lastOf[1];
-      var hd = document.createElement('li'); hd.className = 'rhead';
-      hd.innerHTML = '<span class="rnum" style="color:' + typeColor(r.type) + '">' + esc(r.routeNo) + '</span><span><span class="badge">' + esc(r.type || '버스') + '</span><div class="sub">' + esc(r.from || '') + ' → ' + esc(r.to || '') + ' · 정류장 ' + stops.length + '곳</div></span>';
-      $('list').appendChild(hd);
-      var lg = document.createElement('li'); lg.className = 'legend';
-      lg.innerHTML = '<i style="background:' + DIRC[0] + '"></i>' + (hasTwo ? esc(lastOf[0].name) + ' 방면' : '정방향') + (hasTwo ? '<span class="sp"></span><i style="background:' + DIRC[1] + '"></i>' + esc(lastOf[1].name) + ' 방면 (반대 방향)' : '') + (data.dirGuess ? '<div class="guess">방향은 정류장 순서로 나눈 추정이에요. 실제와 조금 다를 수 있어요.</div>' : '') + '<div class="liverow"><span id="livestat">버스 위치 불러오는 중…</span><button type="button" id="liverefresh">새로고침</button></div>';
-      $('list').appendChild(lg); $('liverefresh').addEventListener('click', function () { loadBuses(true); });
-      var pts = [], seg = [], segDir = 0, prevDir = null, rowEls = [];
-      trip = { r: r, stops: stops, bi: null, ai: null, rows: rowEls };
-      function flush() { if (seg.length > 1) L.polyline(seg, { color: DIRC[segDir], weight: 5, opacity: 0.8 }).addTo(stopLayer); }
-      stops.forEach(function (s, i) {
-        var d = s.dir ? 1 : 0; pts.push([s.lat, s.lng]);
-        if (prevDir !== null && d !== prevDir) { flush(); seg = []; } seg.push([s.lat, s.lng]); segDir = d; prevDir = d;
-        if (hasTwo && (i === 0 || stops[i - 1].dir !== s.dir)) { var h = document.createElement('li'); h.className = 'dirhead'; h.style.borderLeftColor = DIRC[d]; h.textContent = (d ? '반대 방향' : '정방향') + ' · ' + (lastOf[d] ? lastOf[d].name + ' 방면' : ''); $('list').appendChild(h); }
-        var m = L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: '<div class="sd" style="background:' + DIRC[d] + '"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }) })
-          .bindPopup('<b>' + esc(s.name) + '</b><br>' + (s.no ? '정류장 번호 ' + esc(s.no) + '<br>' : '') + (i + 1) + '번째 정류장').addTo(stopLayer);
-        var li = document.createElement('li'); var b = document.createElement('button'); b.type = 'button'; b.className = 'rstop'; b.style.borderLeftColor = DIRC[d];
-        b.innerHTML = '<span><span class="seq">' + (i + 1) + '</span><span class="nm" style="font-size:15px">' + esc(s.name) + '</span></span><span class="sub">' + (s.no ? esc(s.no) : '') + '</span>';
-        b.addEventListener('click', function () { map.setView([s.lat, s.lng], 17); m.openPopup(); });
-        var wrap = document.createElement('div'); wrap.className = 'rstop-wrap'; wrap.appendChild(b);
-        function pick(kind, txt) { var x = document.createElement('button'); x.type = 'button'; x.className = 'rpick ' + kind; x.textContent = txt; x.setAttribute('aria-label', s.name + ' ' + txt + ' 정류장'); return x; }
-        var pb = pick('rb', '출발'), pa = pick('ra', '도착');
-        pb.addEventListener('click', function () { pickBoard(i); }); pa.addEventListener('click', function () { pickAlight(i); });
-        wrap.appendChild(pb); wrap.appendChild(pa); rowEls[i] = { wrap: wrap, nm: b.querySelector('.nm'), pb: pb, pa: pa };
-        li.appendChild(wrap); $('list').appendChild(li);
-      });
-      flush(); fit(pts);
+      var keep = ride && ride.rid === r.routeId ? ride.dir : 0;
+      rc = { r: r, stops: stops, lastOf: lastOf, hasTwo: !!lastOf[1], dir: keep, guess: data.dirGuess, rows: {}, ai: alarm && alarm.ai != null && alarm.rid === r.routeId ? alarm.ai : null };
+      drawRoute(true);
       live = { r: r, stops: stops, timer: setInterval(function () { if (!document.hidden) loadBuses(false); }, 30000) }; loadBuses(false);
     }).catch(function () { $('list').innerHTML = '<li class="emptybox">정류장을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</li>'; });
+  }
+  function drawRoute(refit) {
+    var r = rc.r, stops = rc.stops, d = rc.dir; $('list').innerHTML = ''; stopLayer.clearLayers(); rc.rows = {};
+    var st = document.createElement('li'); st.className = 'rsticky';
+    st.innerHTML = '<div class="rhead"><span class="rnum" style="color:' + typeColor(r.type) + '">' + esc(r.routeNo) + '</span><span><span class="badge">' + esc(r.type || '버스') + '</span><div class="sub">' + esc(r.from || '') + ' → ' + esc(r.to || '') + '</div></span></div>' +
+      (rc.hasTwo ? '<div class="dirtabs"><button type="button" class="dirtab d0' + (d === 0 ? ' on' : '') + '" data-d="0">정방향 · ' + esc(rc.lastOf[0].name) + ' 방면</button><button type="button" class="dirtab d1' + (d === 1 ? ' on' : '') + '" data-d="1">반대 · ' + esc(rc.lastOf[1].name) + ' 방면</button></div>' : '');
+    $('list').appendChild(st);
+    Array.prototype.forEach.call(st.querySelectorAll('.dirtab'), function (b) { b.addEventListener('click', function () { rc.dir = +b.dataset.d; drawRoute(true); }); });
+    var lg = document.createElement('li'); lg.className = 'legend';
+    lg.innerHTML = (rc.guess ? '<div class="guess">방향은 정류장 순서로 나눈 추정이에요. 실제와 조금 다를 수 있어요.</div>' : '') + '<div class="liverow"><span id="livestat">버스 위치 불러오는 중…</span><button type="button" id="liverefresh">새로고침</button></div><div class="guess" style="margin-top:6px">탈 정류장 줄에 🚌가 보이면 눌러서 <b>탑승</b>, 내릴 곳은 <b>도착</b>을 눌러요.</div>';
+    $('list').appendChild(lg); $('liverefresh').addEventListener('click', function () { loadBuses(true); });
+    var pts = [], n = 0;
+    stops.forEach(function (s, i) {
+      if (!!s.dir !== !!d) return; n++; pts.push([s.lat, s.lng]);
+      L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: '<div class="sd" style="background:' + DIRC[d] + '"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }) })
+        .bindPopup('<b>' + esc(s.name) + '</b><br>' + (s.no ? '정류장 번호 ' + esc(s.no) + '<br>' : '') + (d ? '반대 방향 ' : '정방향 ') + n + '번째 정류장').addTo(stopLayer);
+      var li = document.createElement('li'); var row = document.createElement('div'); row.className = 'rrow'; row.dataset.i = i;
+      row.innerHTML = '<span class="bar" style="background:' + DIRC[d] + '"></span><span class="seq">' + n + '</span><button type="button" class="nmbtn"><span class="nm2"><span class="t">' + esc(s.name) + '</span></span></button><span class="no">' + (s.no ? esc(s.no) : '') + '</span><button type="button" class="bslot" aria-label="이 정류장의 버스에 탑승">🚌</button><button type="button" class="abtn" aria-label="' + esc(s.name) + ' 도착 알림">도착</button>';
+      row.querySelector('.nmbtn').addEventListener('click', function () { map.setView([s.lat, s.lng], 17); });
+      row.querySelector('.bslot').addEventListener('click', function () { pickBusAt(i); });
+      row.querySelector('.abtn').addEventListener('click', function () { pickAlight(i); });
+      li.appendChild(row); $('list').appendChild(li); rc.rows[i] = row;
+    });
+    if (pts.length > 1) L.polyline(pts, { color: DIRC[d], weight: 5, opacity: 0.8 }).addTo(stopLayer);
+    if (refit && pts.length) fit(pts);
+    paintRoute(); drawRide();
+  }
+  $('list').addEventListener('touchstart', function () { lastTouch = Date.now(); }, { passive: true });
+  // 줄마다: 🚌(그 정류장에 버스가 있으면), 도착 표시, 지나온 정류장 흐리게
+  function paintRoute() {
+    if (!rc) return;
+    var byIdx = {}; lastBuses.forEach(function (b) { if (b.idx >= 0 && !!rc.stops[b.idx].dir === !!rc.dir) (byIdx[b.idx] = byIdx[b.idx] || []).push(b); });
+    var rideIdx = ride && ride.rid === rc.r.routeId ? ride.idx : null, bi = ride && ride.rid === rc.r.routeId ? ride.bi : null;
+    Object.keys(rc.rows).forEach(function (k) {
+      var i = +k, row = rc.rows[i], bs = byIdx[i] || [], isAi = rc.ai === i;
+      var inSeg = rideIdx != null && rc.ai != null && i > rideIdx && i < rc.ai;
+      row.className = 'rrow' + (isAi ? ' ta' : '') + (inSeg ? ' tm' : '') + (rideIdx != null && i < rideIdx ? ' pass' : '') + (rideIdx === i ? ' here' : '');
+      var slot = row.querySelector('.bslot'); slot.classList.toggle('has', bs.length > 0 || rideIdx === i);
+      var mineHere = ride && bs.some(function (b) { return b.plate === ride.plate; });
+      slot.classList.toggle('mine', !!mineHere); slot.textContent = bs.length > 1 ? '🚌' + bs.length : '🚌';
+      row.querySelector('.abtn').classList.toggle('on', isAi);
+      var nm = row.querySelector('.nm2'); Array.prototype.forEach.call(nm.querySelectorAll('.tag'), function (t) { t.remove(); });
+      function tag(c, t) { var x = document.createElement('span'); x.className = 'tag ' + c; x.textContent = t; nm.appendChild(x); }
+      if (rideIdx === i) tag('b', '탑승 중'); else if (bi === i) tag('b', '탑승');
+      if (isAi) tag('a', '도착');
+    });
+  }
+  function drawRide() {
+    rideLayer.clearLayers(); if (!ride || !rc || ride.rid !== rc.r.routeId || ride.idx == null) return;
+    var S = rc.stops, seg = function (a, b) { var o = []; for (var i = a; i <= b; i++) if (!!S[i].dir === !!ride.dir) o.push([S[i].lat, S[i].lng]); return o; };
+    var done = seg(ride.bi, ride.idx); if (done.length > 1) L.polyline(done, { color: '#2b8a3e', weight: 8, opacity: .85 }).addTo(rideLayer);
+    if (rc.ai != null && rc.ai > ride.idx) { var left = seg(ride.idx, rc.ai); if (left.length > 1) L.polyline(left, { color: '#d9480f', weight: 6, opacity: .9, dashArray: '2 10', lineCap: 'round' }).addTo(rideLayer); }
+  }
+
+  // ---------- 탑승 (버스를 눌러서) · 이동 흐름 · 도착 알림 ----------
+  function pickBusAt(i) {
+    var bs = lastBuses.filter(function (b) { return b.idx === i; });
+    if (!bs.length) { toast('지금 이 정류장에 있는 버스가 없어요. 지도에서 달리는 버스를 눌러도 돼요.', true); return; }
+    if (bs.length === 1) { boardBus(bs[0]); return; }
+    var box = $('buspick'); box.hidden = false; box.innerHTML = '<h3>어느 버스에 탔나요?</h3>';
+    bs.forEach(function (b) { var x = document.createElement('button'); x.type = 'button'; x.textContent = '🚌 ' + (b.plate || '차량') + (b.atStop ? ' · 정차 중' : ''); x.addEventListener('click', function () { box.hidden = true; boardBus(b); }); box.appendChild(x); });
+    var cx = document.createElement('button'); cx.type = 'button'; cx.className = 'x'; cx.textContent = '닫기'; cx.addEventListener('click', function () { box.hidden = true; }); box.appendChild(cx);
+  }
+  function boardBus(b) {
+    if (!rc || !live) return;
+    if (ride && ride.plate === b.plate) { endRide(); toast('탑승 표시를 껐어요.'); return; }
+    if (b.idx < 0) { toast('이 버스가 어느 정류장인지 알 수 없어요. 잠시 뒤 다시 눌러 주세요.', true); return; }
+    var dir = rc.stops[b.idx].dir ? 1 : 0;
+    if (rc.ai != null && !(rc.ai > b.idx && !!rc.stops[rc.ai].dir === !!dir)) { rc.ai = null; stopAlarmOnly(); toast('도착 정류장이 탑승 위치보다 앞이라 지웠어요. 도착을 다시 골라 주세요.', true); }
+    ride = { plate: b.plate, rid: rc.r.routeId, city: rc.r.cityCode, r: rc.r, stops: rc.stops, dir: dir, bi: b.idx, idx: b.idx, lastMove: Date.now() };
+    if (rc.dir !== dir) { rc.dir = dir; drawRoute(true); }
+    speak(rc.r.routeNo + '번 버스 탑승을 표시했어요.');
+    clearInterval(rideTimer); rideTimer = setInterval(pollRide, 20000);
+    takeLock(); drawRide(); paintRoute(); aRender(null); scrollToHere(true); loadBuses(false);
+    toast(rc.r.routeNo + '번 버스에 탑승했어요. 도착 정류장의 "도착"을 눌러 알림을 켜세요.');
+  }
+  function scrollToHere(force) {
+    if (!rc || !ride) return; if (!force && Date.now() - lastTouch < 8000) return;
+    var row = rc.rows[ride.idx]; if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function rideMove(idx) {
+    if (!ride || idx == null || idx < 0) return;
+    if (idx !== ride.idx) { ride.idx = idx; ride.lastMove = Date.now(); drawRide(); scrollToHere(false); }
+    ride.seen = Date.now(); alarmEval(null, ride.idx);
+  }
+  function pollRide() {
+    if (!ride) return;
+    var r = ride;
+    fetch('/api/buses?city=' + encodeURIComponent(r.city) + '&routeId=' + encodeURIComponent(r.rid)).then(function (x) { return x.json(); }).then(function (data) {
+      if (ride !== r) return;
+      var b = (data.buses || []).filter(function (x) { return x.plate === r.plate; })[0];
+      if (!b) { aRender(null, '버스 위치를 잠시 못 찾았어요'); return; }
+      var i = busIdx(r.stops, b, r.dir, r.idx); if (i < 0) return;
+      lastBuses = lastBuses.filter(function (x) { return x.plate !== b.plate; }); b.idx = i; lastBuses.push(b);
+      rideMove(i); paintRoute();
+    }).catch(function () {});
+  }
+  function endRide() { ride = null; clearInterval(rideTimer); rideTimer = null; rideLayer.clearLayers(); paintRoute(); aRender(null); if (live) loadBuses(false); }
+  function pickAlight(i) {
+    if (rc.ai === i) { rc.ai = null; stopAlarmOnly(); paintRoute(); drawRide(); aRender(null); toast('도착 알림을 껐어요.'); return; }
+    var inSameDir = !!rc.stops[i].dir === !!rc.dir;
+    if (ride && !(i > ride.idx && inSameDir)) { toast('도착 정류장은 지금 버스 위치보다 앞쪽에 있어야 해요.', true); return; }
+    rc.ai = i; paintRoute(); drawRide();
+    startAlarm(rc.stops[i], { rid: rc.r.routeId, ai: i, stops: rc.stops, r: rc.r });
   }
 
   // ---------- 내 주변 버스 한눈에 (흐름) ----------
@@ -823,33 +942,9 @@
 
 
 
-  // ---------- 출발 → 도착 구간 ----------
-  var trip = null;
-  function paintTrip() {
-    if (!trip) return;
-    trip.rows.forEach(function (w, i) {
-      var inSeg = trip.bi != null && trip.ai != null && i > trip.bi && i < trip.ai;
-      w.wrap.className = 'rstop-wrap' + (i === trip.bi ? ' tb' : '') + (i === trip.ai ? ' ta' : '') + (inSeg ? ' tm' : '');
-      w.pb.classList.toggle('on', i === trip.bi); w.pa.classList.toggle('on', i === trip.ai);
-      var old = w.nm.querySelector('.tag'); if (old) old.remove();
-      if (i === trip.bi || i === trip.ai) { var t = document.createElement('span'); t.className = 'tag ' + (i === trip.bi ? 'b' : 'a'); t.textContent = i === trip.bi ? '출발' : '도착'; w.nm.appendChild(t); }
-    });
-  }
-  function segOk() { return trip.bi == null || trip.ai == null || (trip.ai > trip.bi && !!trip.stops[trip.ai].dir === !!trip.stops[trip.bi].dir); }
-  function pickBoard(i) {
-    trip.bi = trip.bi === i ? null : i;
-    if (!segOk()) { trip.ai = null; stopAlarm(true); toast('도착 정류장은 출발 정류장보다 뒤, 같은 방향이어야 해요. 도착을 다시 골라 주세요.', true); }
-    paintTrip();
-  }
-  function pickAlight(i) {
-    if (trip.bi != null && i === trip.bi) { toast('출발과 도착이 같아요. 다른 정류장을 골라 주세요.', true); return; }
-    var prev = trip.ai; trip.ai = i;
-    if (!segOk()) { trip.ai = prev; toast('도착 정류장은 출발 정류장보다 뒤, 같은 방향이어야 해요.', true); return; }
-    paintTrip(); startAlarm(trip.stops[i], { stops: trip.stops, bi: trip.bi, ai: i, r: trip.r });
-  }
-
-  // ---------- 내릴 정류장 도착 알림 (소리·진동·AI 음성, 무료) ----------
-  // 폰의 위치(GPS)와 내릴 정류장 거리만 비교하므로 공공데이터 호출 횟수를 쓰지 않아요. 화면이 켜져 있어야 해요.
+  // ---------- 도착 알림 (소리·진동·AI 음성, 무료) ----------
+  // 알림 순서: ① 도착 한 정거장 전 ② 도착 ③ 하차 후 종료 안내.
+  // 탑승한 버스가 있으면 그 버스의 실시간 위치(정류장 번째)로, 없으면 폰 GPS 거리로 판단해요. 화면이 켜져 있어야 해요.
   var alarm = null, wakeLock = null, audioCtx = null;
   function speak(text) {
     try {
@@ -874,52 +969,80 @@
   function alert3(text) { beep(); buzz(); setTimeout(function () { speak(text); }, 700); }
   function aText(m) { return m >= 1000 ? (m / 1000).toFixed(1) + 'km' : m + 'm'; }
   function distM(a, b, c, d) { var R = 6371000, r = Math.PI / 180, dl = (c - a) * r, dn = (d - b) * r; var x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return Math.round(2 * R * Math.asin(Math.sqrt(x))); }
-  function remainStops(pos) {
-    var t = alarm.trip; if (!t) return null;
-    var lo = t.bi != null ? t.bi : 0, best = -1, bd = 1e9;
-    for (var i = lo; i <= t.ai; i++) { var q = t.stops[i]; if (!!q.dir !== !!t.stops[t.ai].dir) continue; var dd = distM(pos.coords.latitude, pos.coords.longitude, q.lat, q.lng); if (dd < bd) { bd = dd; best = i; } }
-    return best < 0 || bd > 800 ? null : t.ai - best;
+  function aRender(d, note) {
+    var show = !!(alarm || ride); $('alarmbar').hidden = !show; if (!show) return;
+    if (d == null && alarm) d = alarm.last;
+    var rn = ride ? ride.r.routeNo + '번 탑승 중' : '';
+    $('atitle').textContent = alarm ? (rn ? rn + ' → 도착 ' + alarm.s.name : '내릴 곳 · ' + alarm.s.name) : rn;
+    var parts = [];
+    if (ride && ride.idx != null) parts.push('지금 ' + ride.stops[ride.idx].name);
+    if (alarm && alarm.rem != null) parts.push(alarm.rem > 0 ? '정류장 ' + alarm.rem + '개 남음' : alarm.rem === 0 ? '도착' : '지나쳤어요');
+    if (alarm && d != null && !(ride && alarm.rid === ride.rid)) parts.push(d <= 80 ? '도착했어요' : aText(d));
+    if (!alarm) parts.push('도착 정류장을 골라 주세요');
+    if (!parts.length) parts.push('내 위치를 찾는 중…');
+    $('asub').textContent = note || parts.join(' · ');
+    $('alarmbar').classList.toggle('near', !!alarm && alarm.stage >= 1);
   }
-  function aRender(d) {
-    $('alarmbar').hidden = !alarm; if (!alarm) return;
-    var t = alarm.trip, bn = t && t.bi != null ? t.stops[t.bi].name : null;
-    $('atitle').textContent = bn ? '출발 ' + bn + ' → 도착 ' + alarm.s.name : '내릴 곳 · ' + alarm.s.name;
-    var rem = alarm.rem != null ? ' · 정류장 ' + (alarm.rem > 0 ? alarm.rem + '개 남음' : '도착') : '';
-    $('asub').textContent = d == null ? '내 위치를 찾는 중…' : (d <= 80 ? '도착했어요' : '남은 거리 약 ' + aText(d) + rem);
-    $('alarmbar').classList.toggle('near', alarm.stage >= 1);
+  function gpsRem(pos) {
+    if (!alarm || alarm.ai == null || !alarm.stops) return null;
+    var dd = !!alarm.stops[alarm.ai].dir, best = -1, bd = 1e9;
+    alarm.stops.forEach(function (q, i) { if (!!q.dir !== dd || i > alarm.ai) return; var x = distM(pos.coords.latitude, pos.coords.longitude, q.lat, q.lng); if (x < bd) { bd = x; best = i; } });
+    return best < 0 || bd > 800 ? null : alarm.ai - best;
   }
   function aUpdate(pos) {
     if (!alarm) return;
-    var d = distM(pos.coords.latitude, pos.coords.longitude, alarm.s.lat, alarm.s.lng), name = alarm.s.name;
-    alarm.last = d; alarm.rem = remainStops(pos); aRender(d);
-    // 단계: 0 대기 → 1 곧 도착(600m 이내) → 2 도착(200m 이내). 한 번 울린 단계는 다시 울리지 않아요.
-    if (d <= 200 && alarm.stage < 2) { alarm.stage = 2; alert3(name + ' 정류장에 도착했어요. 내리세요.'); setTimeout(stopAlarm, 20000); }
-    else if (d <= 600 && alarm.stage < 1) { alarm.stage = 1; alert3('곧 ' + name + ' 정류장에 도착해요. 내릴 준비를 하세요.'); }
+    var d = distM(pos.coords.latitude, pos.coords.longitude, alarm.s.lat, alarm.s.lng);
+    alarm.gpsRem = gpsRem(pos); alarmEval(d);
+  }
+  function alarmEval(d) {
+    if (!alarm) { if (ride) aRender(null); return; }
+    if (d != null) alarm.last = d; d = alarm.last;
+    var useRide = ride && alarm.rid === ride.rid && alarm.ai != null && ride.idx != null;
+    var rem = useRide ? alarm.ai - ride.idx : alarm.gpsRem; alarm.rem = rem;
+    var name = alarm.s.name;
+    if (alarm.stage < 2 && useRide && rem < 0) { alarm.stage = 2; alarm.arrAt = Date.now(); alert3('내릴 정류장 ' + name + '을 지나쳤어요. 다음 정류장에서 내려 되돌아가세요.'); setTimeout(finishAlarm, 9000); aRender(d); return; }
+    var near2 = (rem != null && rem <= 0) || (d != null && d <= 150);
+    var near1 = (rem != null && rem <= 1) || (rem == null && d != null && d <= 600);
+    if (alarm.stage < 1 && near1) { alarm.stage = 1; if (!near2) alert3(rem === 1 ? '다음 정류장이 ' + name + '이에요. 한 정거장 남았어요. 내릴 준비를 하세요.' : '곧 ' + name + ' 정류장에 도착해요. 내릴 준비를 하세요.'); }
+    if (alarm.stage < 2 && near2) { alarm.stage = 2; alarm.arrAt = Date.now(); alert3(name + ' 정류장에 도착했어요. 내리세요.'); }
+    // 하차 후 종료: 도착한 뒤 정류장에서 멀어졌거나(내려서 걸어가거나 버스가 떠남), 3분이 지나면 알림을 끝내요.
+    if (alarm.stage === 2 && alarm.arrAt && ((useRide && rem < 0) || (d != null && d > 300 && Date.now() - alarm.arrAt > 15000) || Date.now() - alarm.arrAt > 180000)) { finishAlarm(); return; }
     aRender(d);
+  }
+  function finishAlarm() {
+    if (!alarm) return;
+    stopAlarmOnly(); if (rc) rc.ai = null; endRide();
+    beep(); setTimeout(function () { speak('안전하게 도착하셨어요. 도착 알림을 종료합니다.'); }, 600); toast('도착 알림을 종료했어요.');
   }
   function takeLock() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }, function () {}); } catch (e) {} }
   function startAlarm(s, tr) {
     if (!navigator.geolocation) { toast('이 폰에서는 위치를 쓸 수 없어요.', true); return; }
-    stopAlarm(true);
-    alarm = { s: s, stage: 0, last: null, watch: null, trip: tr || null, rem: null };
+    stopAlarmOnly();
+    alarm = { s: s, stage: 0, last: null, watch: null, rem: null, gpsRem: null, ai: tr ? tr.ai : null, rid: tr ? tr.rid : null, stops: tr ? tr.stops : null, r: tr ? tr.r : null };
     // 사용자가 누른 순간에 소리·음성을 한 번 내서 폰이 이후 알림 소리를 막지 않게 해요.
     try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.resume) audioCtx.resume(); } catch (e) {}
     speak(s.name + ' 정류장 도착 알림을 켰어요. 화면을 켜 두세요.');
-    aRender(null); takeLock(); go('home');
+    aRender(null); takeLock();
+    if (!tr) go('home');
     alarm.watch = navigator.geolocation.watchPosition(aUpdate, function (e) {
       $('asub').textContent = e.code === 1 ? '위치 권한을 허용해 주세요' : '위치를 못 찾았어요';
     }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
-    toast(s.name + ' 도착 알림을 켰어요. 화면을 켜 두세요.');
+    alarmEval(null);
+    toast(s.name + ' 도착 알림을 켰어요. 한 정거장 전·도착·종료 때 알려 드려요.');
+  }
+  function stopAlarmOnly() {
+    if (alarm && alarm.watch != null) navigator.geolocation.clearWatch(alarm.watch);
+    alarm = null; if (!ride) { try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
+    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
   }
   function stopAlarm(silent) {
-    if (alarm && alarm.watch != null) navigator.geolocation.clearWatch(alarm.watch);
-    alarm = null; try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null;
-    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
-    aRender(null); if (!silent) toast('도착 알림을 껐어요.');
+    stopAlarmOnly(); if (rc) rc.ai = null; endRide();
+    try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null;
+    paintRoute(); aRender(null); if (!silent) toast('도착 알림을 껐어요.');
   }
   $('astop').addEventListener('click', function () { stopAlarm(); });
   $('atest').addEventListener('click', function () { alert3(alarm ? alarm.s.name + ' 정류장 알림 소리 시험이에요.' : '알림 소리 시험이에요.'); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && alarm) takeLock(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && (alarm || ride)) { takeLock(); if (ride) pollRide(); } });
 
   // ---------- 시작 ----------
   go('home'); chipText();
