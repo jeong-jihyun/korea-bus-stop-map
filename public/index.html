@@ -166,7 +166,7 @@
   .appid img { width: 56px; height: 56px; border-radius: 14px; }
 
   /* ---------- 아래 탭 ---------- */
-  #tabs { position: absolute; z-index: 1000; left: 0; right: 0; bottom: 0; height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); }
+  #tabs { position: absolute; z-index: 1000; left: 0; right: 0; bottom: 0; height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); }
   #tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; color: #8b94ae; }
   #tabs button svg { width: 24px; height: 24px; }
   #tabs button[aria-current="true"] { color: var(--pri); font-weight: 700; }
@@ -216,6 +216,35 @@
   #buspick button { display: block; width: 100%; height: 46px; margin-top: 8px; border-radius: 12px; background: #ebfbee; color: #2b8a3e; font-weight: 800; }
   #buspick button.x { background: var(--bg); color: var(--sub); }
   .ridebus { text-align: center; }
+  /* 도착정보 안내판 */
+  .field.region select { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: var(--ink); appearance: none; -webkit-appearance: none; }
+  .astop { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 2px 8px; }
+  .astop .nm { font-size: 18px; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .astop small { display: block; color: var(--sub); font-size: 12px; margin-top: 2px; font-weight: 400; }
+  .astop button { flex: none; height: 32px; padding: 0 12px; border-radius: 16px; background: #fff; border: 1.5px solid #cfd8ff; color: var(--pri); font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .abar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #fff4e6; color: #d9480f; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .abar select { font: inherit; border: 1px solid #ffd8a8; border-radius: 8px; background: #fff; color: #d9480f; height: 30px; padding: 0 6px; }
+  .aboard { border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 6px 22px rgba(40, 60, 140, .12); }
+  .ath, .atr { display: grid; grid-template-columns: 54px minmax(0, 1fr) 70px 104px 36px; align-items: center; }
+  .ath { height: 30px; background: #1c3a8f; color: #fff; font-size: 11px; font-weight: 700; text-align: center; }
+  .atr { height: 64px; border-top: 1px solid var(--line); overflow: hidden; }
+  .atr .rt { text-align: center; font-weight: 900; font-size: 18px; white-space: nowrap; }
+  .atr .dest { font-size: 13px; font-weight: 700; padding: 0 4px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
+  .atr .min { height: 100%; display: grid; place-items: center; background: #2f46c8; color: #fff; font-weight: 900; font-size: 18px; text-align: center; line-height: 1.15; }
+  .atr .min.soon { background: #e03131; font-size: 14px; } .atr .min.wait { background: #7d87a8; font-size: 13px; } .atr .min.end { background: #adb5c7; font-size: 13px; } .atr .min.none { background: #c9d0e4; font-size: 12px; }
+  .atr .loc { padding: 0 6px; font-size: 12px; font-weight: 700; min-width: 0; line-height: 1.3; }
+  .atr .loc > span { display: block; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .atr .loc > b { display: block; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
+  .atr .dots { position: relative; display: flex; align-items: center; justify-content: space-between; height: 18px; margin: 0 2px 3px 0; padding-right: 18px; }
+  .atr .dots i { width: 7px; height: 7px; border-radius: 50%; background: #1c3a8f; flex: none; }
+  .atr .dots .bus { position: absolute; top: -3px; width: 18px; height: 18px; color: var(--pri); transform: translateX(-4px); }
+  .atr .dots .bus svg { width: 18px; height: 18px; }
+  .atr .dots .sg { position: absolute; right: 0; top: 0; font-size: 10px; color: #fff; background: #1c3a8f; border-radius: 4px; padding: 1px 3px; line-height: 12px; }
+  .atr .hb { height: 100%; font-size: 20px; color: #ced4e8; }
+  .atr .hb.on { color: #f59f00; }
+  .atr.fav { background: #fffaf0; }
+  .anote { color: var(--sub); font-size: 11px; margin: 10px 4px; line-height: 1.5; }
+  .aerr { padding: 22px 8px; text-align: center; color: var(--sub); line-height: 1.6; }
   #toast { position: absolute; z-index: 2000; left: 50%; width: max-content; bottom: calc(var(--tab-h) + 24px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: min(92vw, 440px); padding: 11px 16px; border-radius: 14px; background: rgba(27, 37, 89, .94); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; opacity: 0; transition: opacity .2s; }
   #toast.on { opacity: 1; }
   #toast.err { background: rgba(190, 40, 40, .96); }
@@ -313,6 +342,19 @@
     </div>
   </section>
 
+  <!-- 도착정보 (정류장 번호로 안내판처럼) -->
+  <section class="screen" id="s-arr">
+    <div class="sbar">도착정보</div>
+    <div class="sbody" id="arrbody">
+      <form id="arrf" autocomplete="off">
+        <div class="field"><input id="arrno" inputmode="numeric" pattern="[0-9]*" placeholder="정류장 번호 (예: 31790)" enterkeyhint="search" autocomplete="off"></div>
+        <div class="field region"><select id="arrcity" aria-label="지역"></select></div>
+        <button class="btn" type="submit" id="arrgo"><span id="arrgoic"></span>도착정보 보기</button>
+      </form>
+      <div id="arrres"></div>
+    </div>
+  </section>
+
   <!-- 즐겨찾기 -->
   <section class="screen" id="s-fav">
     <div class="sbar">즐겨찾기</div>
@@ -339,6 +381,7 @@
   <nav id="tabs">
     <button type="button" data-tab="home" aria-current="true"><span class="i"></span>홈</button>
     <button type="button" data-tab="search"><span class="i"></span>검색</button>
+    <button type="button" data-tab="arr"><span class="i"></span>도착정보</button>
     <button type="button" data-tab="fav"><span class="i"></span>즐겨찾기</button>
     <button type="button" data-tab="set"><span class="i"></span>설정</button>
   </nav>
@@ -359,6 +402,7 @@
   function S(p, x) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' + (x || '') + '>' + p + '</svg>'; }
   var I = {
     bus: S('<rect x="4" y="3.5" width="16" height="13.5" rx="3"/><path d="M4 11h16M8 20v-3M16 20v-3"/><circle cx="8.3" cy="14" r=".8" fill="currentColor"/><circle cx="15.7" cy="14" r=".8" fill="currentColor"/><path d="M8 3.5V2.5M16 3.5V2.5"/>'),
+    sign: S('<rect x="6" y="3" width="12" height="9" rx="2"/><path d="M12 12v9M9 21h6M9 7.500h6"/>'),
     search: S('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
     home: S('<path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v10h4.5v-6h3v6H18V10"/>'),
     star: S('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/>'),
@@ -378,7 +422,7 @@
   function put(el, name) { if (typeof el === 'string') el = $(el); el.innerHTML = I[name]; }
   put('chipic', 'pin'); put('addric', 'pin'); put('addrgoic', 'search'); put('sbic', 'search'); put('goic', 'search'); put('loc', 'loc'); put('here', 'nav'); put('flow', 'pulse'); put('busx', 'x');
   Array.prototype.forEach.call(document.querySelectorAll('[data-back]'), function (b) { b.innerHTML = I.back; });
-  var tabIc = { home: 'home', search: 'search', fav: 'star', set: 'gear' };
+  var tabIc = { home: 'home', search: 'search', arr: 'sign', fav: 'star', set: 'gear' };
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.querySelector('.i').innerHTML = I[tabIc[b.dataset.tab]]; });
   $('dmap').querySelector('.i').innerHTML = I.map; $('dmap').querySelector('.i').style.cssText = 'width:20px;height:20px';
   $('dmap').querySelector('svg').style.color = 'var(--pri)';
@@ -420,11 +464,12 @@
   function go(name) {
     if (name === 'addr') { /* 탭이 아님 */ } else if (name === 'stop') { backTo = cur === 'stop' ? backTo : cur; } else { lastTab = name; }
     cur = name;
-    ['search', 'fav', 'set', 'stop', 'addr'].forEach(function (k) { $('s-' + k).classList.toggle('on', k === name); });
+    ['search', 'arr', 'fav', 'set', 'stop', 'addr'].forEach(function (k) { $('s-' + k).classList.toggle('on', k === name); });
     $('app').classList.toggle('in-stop', name === 'stop');
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.setAttribute('aria-current', b.dataset.tab === (name === 'stop' ? lastTab : name === 'addr' ? 'home' : name) ? 'true' : 'false'); });
     if (name === 'home') setTimeout(function () { map.invalidateSize(); }, 60);
     if (name === 'fav') renderFav();
+    if (name === 'arr') arrInit();
     if (name === 'set') $('favcount').textContent = favs().length + '개';
   }
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.addEventListener('click', function () { go(b.dataset.tab); }); });
@@ -1060,10 +1105,116 @@
   }
   $('astop').addEventListener('click', function () { stopAlarm(); });
   $('atest').addEventListener('click', function () { alert3(alarm ? alarm.s.name + ' 정류장 알림 소리 시험이에요.' : '알림 소리 시험이에요.'); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && (alarm || ride)) { takeLock(); if (ride) pollRide(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && (alarm || ride || arrFavs().length)) { takeLock(); if (ride) pollRide(); } });
 
   // ---------- 시작 ----------
   go('home'); chipText();
+
+  // ---------- 도착정보 (정류장 번호 → 안내판 표, 찜한 노선 알림) ----------
+  put('arrgoic', 'search');
+  var arrCur = null, arrBusy = false, arrTimer = null, arrAlerted = {}, arrCitiesOk = false;
+  function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function arrFavs() { return lsGet('arrFav', []); }
+  function arrN() { return +lsGet('arrN', 1) === 2 ? 2 : 1; }
+  function arrKey(f) { return f.city + '|' + f.no + '|' + f.routeId; }
+  function fillArrCities() {
+    var sel = $('arrcity'), keep = sel.value || lsGet('arrCity', 'near');
+    sel.innerHTML = '<option value="near">내 주변 (자동)</option>' + REGIONS.filter(function (r) { return r.code !== 'near' && r.code !== 'all'; }).map(function (r) { return '<option value="' + esc(r.code) + '">' + esc(r.name) + '</option>'; }).join('');
+    sel.value = keep; if (sel.value !== keep) sel.value = 'near';
+  }
+  function arrInit() {
+    fillArrCities();
+    var last = lsGet('arrLast', null);
+    if (last && !$('arrno').value) { $('arrno').value = last.no; $('arrcity').value = last.city || 'near'; if (!arrCur) loadArr(last, false); }
+  }
+  setTimeout(function () { fetch('/api/cities').then(function (r) { return r.json(); }).then(function () { fillArrCities(); }).catch(function () {}); }, 1500);
+  function arrParams(q) {
+    var u = '/api/arrivals?no=' + encodeURIComponent(q.no);
+    if (q.city && q.city !== 'near') u += '&city=' + encodeURIComponent(q.city); else u += '&lat=' + center[0] + '&lng=' + center[1];
+    return u;
+  }
+  function minTxt(r) {
+    if (r.status === 'wait') return ['운행<br>대기', 'wait']; if (r.status === 'end') return ['', 'end']; if (r.status === 'none') return ['정보<br>없음', 'none'];
+    if (r.soon || (r.stopsLeft != null && r.stopsLeft <= 1 && r.min <= 1) || r.sec < 60) return ['잠시후<br>도착', 'soon'];
+    return [r.min + '분', ''];
+  }
+  function locHtml(r) {
+    if (r.status === 'end') return '<b style="color:#e03131">운행종료</b>';
+    if (r.status === 'wait') return '<b>출발 대기 중</b>';
+    if (r.status === 'none') return '<span>도착 예정 버스가 없어요</span>';
+    var n = r.stopsLeft, nm = r.locName ? esc(r.locName) : '';
+    if (n != null && n <= 5) {
+      var pos = Math.max(0, Math.min(1, (5 - Math.max(n, 0)) / 5)) * 100;
+      return '<div class="dots"><i></i><i></i><i></i><i></i><i></i><span class="bus" style="left:calc(' + pos + '% - 6px)">' + I.bus + '</span><span class="sg">정류장</span></div><span>' + (n <= 0 ? '도착' : n + '정거장 전') + (nm ? ' · ' + nm : '') + '</span>';
+    }
+    return '<b>' + (nm || (n != null ? n + '정거장 전' : '')) + '</b>' + (nm && n != null ? '<span>' + n + '정거장 전</span>' : '');
+  }
+  function renderArr(d) {
+    var box = $('arrres'); if (!d || d.error) { box.innerHTML = '<div class="aerr">' + esc(d ? d.error : '') + '</div>'; return; }
+    var fv = arrFavs(), t = new Date(d.at);
+    var h = '<div class="astop"><div style="min-width:0"><div class="nm">' + esc(d.stop.name) + '</div><small>정류장 번호 ' + esc(d.stop.no) + ' · ' + t.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' 기준</small></div><button type="button" id="arrrf">↻ 새로고침</button></div>';
+    h += '<div class="abar"><span>🔔 ★ 찜한 노선 알림</span><label>도착 <select id="arrn"><option value="2"' + (arrN() === 2 ? ' selected' : '') + '>2정거장 전부터</option><option value="1"' + (arrN() === 1 ? ' selected' : '') + '>1정거장 전</option></select></label></div>';
+    h += '<div class="aboard"><div class="ath"><div>노선</div><div>종착지</div><div>예정시간</div><div>버스위치</div><div></div></div>';
+    d.rows.forEach(function (r, i) {
+      var m = minTxt(r), on = fv.some(function (f) { return arrKey(f) === arrKey({ city: d.city, no: d.stop.no, routeId: r.routeId }); });
+      h += '<div class="atr' + (on ? ' fav' : '') + '" data-i="' + i + '"><div class="rt" style="color:' + typeColor(r.type) + '">' + esc(r.routeNo) + '</div><div class="dest">' + esc(r.dest || '') + '</div><div class="min ' + m[1] + '">' + m[0] + '</div><div class="loc">' + locHtml(r) + '</div><button type="button" class="hb' + (on ? ' on' : '') + '" aria-label="' + esc(r.routeNo) + '번 찜하고 알림 받기">' + (on ? '★' : '☆') + '</button></div>';
+    });
+    if (!d.rows.length) h += '<div class="aerr">이 정류장을 지나는 노선 정보가 없어요.</div>';
+    h += '</div><div class="anote">☆를 눌러 노선을 찜하면 ' + arrN() + '정거장 전에 소리·진동·음성으로 알려 줘요. 앱 화면을 켜 둬야 알려 줘요. 대전 등은 정류장을 지날 때 위치가 갱신돼요.</div>';
+    box.innerHTML = h; arrCur = d;
+    $('arrrf').addEventListener('click', function () { loadArr({ no: d.stop.no, city: d.city }, true); });
+    $('arrn').addEventListener('change', function () { lsSet('arrN', +$('arrn').value); renderArr(arrCur); });
+    Array.prototype.forEach.call(box.querySelectorAll('.atr .hb'), function (b) {
+      b.addEventListener('click', function () { toggleArrFav(d, d.rows[+b.parentNode.dataset.i]); });
+    });
+  }
+  function toggleArrFav(d, r) {
+    var f = { city: d.city, no: d.stop.no, stopName: d.stop.name, routeId: r.routeId, routeNo: r.routeNo }, a = arrFavs(), k = arrKey(f), at = a.filter(function (x) { return arrKey(x) === k; });
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.resume) audioCtx.resume(); } catch (e) {}
+    if (at.length) { a = a.filter(function (x) { return arrKey(x) !== k; }); toast(r.routeNo + '번 찜을 풀었어요.'); delete arrAlerted[k]; }
+    else { a.push(f); toast(r.routeNo + '번을 찜했어요. ' + arrN() + '정거장 전에 알려 드려요.'); speak(r.routeNo + '번 도착 알림을 켰어요. 화면을 켜 두세요.'); takeLock(); }
+    lsSet('arrFav', a); renderArr(arrCur); arrWatch();
+  }
+  function arrCheck(d) {
+    var n = arrN();
+    arrFavs().filter(function (f) { return f.city === d.city && String(f.no) === String(d.stop.no); }).forEach(function (f) {
+      var r = d.rows.filter(function (x) { return x.routeId === f.routeId; })[0], k = arrKey(f);
+      if (!r || r.status !== 'ok' || r.stopsLeft == null || r.stopsLeft > n) { arrAlerted[k] = 0; return; }
+      var stage = r.stopsLeft <= 1 ? 2 : 1; // 1: 설정한 정거장 수 전, 2: 한 정거장 전·도착
+      if ((arrAlerted[k] || 0) >= stage) return; arrAlerted[k] = stage;
+      var txt = r.stopsLeft <= 0 ? f.routeNo + '번 버스가 ' + f.stopName + ' 정류장에 도착했어요.' : r.stopsLeft === 1 ? f.routeNo + '번 버스가 한 정거장 전이에요. 곧 ' + f.stopName + ' 정류장에 도착해요.' : f.routeNo + '번 버스가 ' + r.stopsLeft + '정거장 전이에요. ' + f.stopName + ' 정류장에서 기다리세요.';
+      alert3(txt); toast('🔔 ' + txt);
+    });
+  }
+  function loadArr(q, manual) {
+    if (arrBusy) return; arrBusy = true;
+    var b = $('arrrf'); if (b && manual) { b.disabled = true; b.textContent = '↻ 불러오는 중…'; }
+    if (!arrCur || manual === 'new') $('arrres').innerHTML = '<div class="aerr">불러오는 중…</div>';
+    fetch(arrParams(q)).then(function (x) { return x.json(); }).then(function (d) {
+      arrBusy = false; if (d.error) { if (manual === 'new' || !arrCur) renderArr(d); else toast(d.error, true); return; }
+      lsSet('arrLast', { no: d.stop.no, city: q.city || 'near' }); arrCheck(d); renderArr(d);
+    }).catch(function () { arrBusy = false; if (!arrCur) renderArr({ error: '도착정보를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.' }); else toast('도착정보를 불러오지 못했어요.', true); });
+  }
+  $('arrf').addEventListener('submit', function (e) {
+    e.preventDefault(); var no = $('arrno').value.replace(/\D/g, ''); if (!no) { toast('정류장 번호를 입력해 주세요.', true); return; }
+    var city = $('arrcity').value; lsSet('arrCity', city); arrCur = null; arrBusy = false; $('arrno').blur(); loadArr({ no: no, city: city }, 'new');
+  });
+  // 찜한 노선이 있으면 20초마다 그 정류장들을 확인해서 알려 줘요 (앱이 열려 있을 때)
+  function arrPoll() {
+    if (document.hidden) return;
+    var seen = {};
+    arrFavs().forEach(function (f) {
+      var k = f.city + '|' + f.no; if (seen[k]) return; seen[k] = 1;
+      fetch(arrParams({ no: f.no, city: f.city })).then(function (x) { return x.json(); }).then(function (d) {
+        if (d.error) return; arrCheck(d);
+        if (cur === 'arr' && arrCur && arrCur.city === d.city && String(arrCur.stop.no) === String(d.stop.no)) renderArr(d);
+      }).catch(function () {});
+    });
+  }
+  function arrWatch() { clearInterval(arrTimer); arrTimer = null; if (arrFavs().length) { arrTimer = setInterval(arrPoll, 20000); arrPoll(); } }
+  arrWatch();
+
   locate(true);
 })();
 </script>
