@@ -225,17 +225,19 @@
   .abar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #fff4e6; color: #d9480f; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
   .abar select { font: inherit; border: 1px solid #ffd8a8; border-radius: 8px; background: #fff; color: #d9480f; height: 30px; padding: 0 6px; }
   .aboard { border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 6px 22px rgba(40, 60, 140, .12); }
-  .ath, .atr { display: grid; grid-template-columns: 54px minmax(0, 1fr) 70px 104px 36px; align-items: center; }
+  .ath, .atr { display: grid; grid-template-columns: 60px minmax(0, 1fr) 64px 100px 32px; align-items: center; }
   .ath { height: 30px; background: #1c3a8f; color: #fff; font-size: 11px; font-weight: 700; text-align: center; }
+  .aboard { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  .atr > div, .atr > button, .ath > div { min-width: 0; overflow: hidden; }
   .atr { height: 64px; border-top: 1px solid var(--line); overflow: hidden; }
-  .atr .rt { text-align: center; font-weight: 900; font-size: 18px; white-space: nowrap; }
-  .atr .dest { font-size: 13px; font-weight: 700; padding: 0 4px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
-  .atr .min { height: 100%; display: grid; place-items: center; background: #2f46c8; color: #fff; font-weight: 900; font-size: 18px; text-align: center; line-height: 1.15; }
+  .atr .rt { text-align: center; font-weight: 900; font-size: 17px; white-space: nowrap; padding: 0 2px; letter-spacing: -.5px; } .atr .rt.l { font-size: 13px; } .atr .rt.xl { font-size: 11px; letter-spacing: -.8px; }
+  .atr .dest { font-size: 12px; font-weight: 700; padding: 0 4px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all; }
+  .atr .min { height: 100%; display: grid; place-items: center; background: #2f46c8; color: #fff; font-weight: 900; font-size: 17px; text-align: center; line-height: 1.15; }
   .atr .min.soon { background: #e03131; font-size: 14px; } .atr .min.wait { background: #7d87a8; font-size: 13px; } .atr .min.end { background: #adb5c7; font-size: 13px; } .atr .min.none { background: #c9d0e4; font-size: 12px; }
   .atr .loc { padding: 0 6px; font-size: 12px; font-weight: 700; min-width: 0; line-height: 1.3; }
   .atr .loc > span { display: block; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
   .atr .loc > b { display: block; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
-  .atr .dots { position: relative; display: flex; align-items: center; justify-content: space-between; height: 18px; margin: 0 2px 3px 0; padding-right: 18px; }
+  .atr .dots { position: relative; display: flex; align-items: center; justify-content: space-between; height: 18px; margin: 0 2px 3px 0; padding-right: 36px; }
   .atr .dots i { width: 7px; height: 7px; border-radius: 50%; background: #1c3a8f; flex: none; }
   .atr .dots .bus { position: absolute; top: -3px; width: 18px; height: 18px; color: var(--pri); transform: translateX(-4px); }
   .atr .dots .bus svg { width: 18px; height: 18px; }
@@ -1168,9 +1170,10 @@
     if (r.status === 'wait') return '<b>출발 대기 중</b>';
     if (r.status === 'none') return '<span>도착 예정 버스가 없어요</span>';
     var n = r.stopsLeft, nm = r.locName ? esc(r.locName) : '';
+    if (n == null && r.soon) return '<b style="color:#e03131">곧 도착</b>' + (nm ? '<span>' + nm + '</span>' : '');
     if (n != null && n <= 5) {
       var pos = Math.max(0, Math.min(1, (5 - Math.max(n, 0)) / 5)) * 100;
-      return '<div class="dots"><i></i><i></i><i></i><i></i><i></i><span class="bus" style="left:calc(' + pos + '% - 6px)">' + I.bus + '</span><span class="sg">정류장</span></div><span>' + (n <= 0 ? '도착' : n + '정거장 전') + (nm ? ' · ' + nm : '') + '</span>';
+      return '<div class="dots"><i></i><i></i><i></i><i></i><i></i><span class="bus" style="left:calc((100% - 36px) * ' + (pos / 100) + ' - 6px)">' + I.bus + '</span><span class="sg">정류장</span></div><span>' + (n <= 0 ? '도착' : n + '정거장 전') + (nm ? ' · ' + nm : '') + '</span>';
     }
     return '<b>' + (nm || (n != null ? n + '정거장 전' : '')) + '</b>' + (nm && n != null ? '<span>' + n + '정거장 전</span>' : '');
   }
@@ -1182,7 +1185,7 @@
     h += '<div class="aboard"><div class="ath"><div>노선</div><div>종착지</div><div>예정시간</div><div>버스위치</div><div></div></div>';
     d.rows.forEach(function (r, i) {
       var m = minTxt(r), on = fv.some(function (f) { return arrKey(f) === arrKey({ city: d.city, no: d.stop.no, routeId: r.routeId }); });
-      h += '<div class="atr' + (on ? ' fav' : '') + '" data-i="' + i + '"><div class="rt" style="color:' + typeColor(r.type) + '">' + esc(r.routeNo) + '</div><div class="dest">' + esc(r.dest || '') + '</div><div class="min ' + m[1] + '">' + m[0] + '</div><div class="loc">' + locHtml(r) + '</div><button type="button" class="hb' + (on ? ' on' : '') + '" aria-label="' + esc(r.routeNo) + '번 찜하고 알림 받기">' + (on ? '★' : '☆') + '</button></div>';
+      h += '<div class="atr' + (on ? ' fav' : '') + '" data-i="' + i + '"><div class="rt' + (r.routeNo.length > 5 ? ' xl' : r.routeNo.length > 4 ? ' l' : '') + '" style="color:' + typeColor(r.type) + '">' + esc(r.routeNo) + '</div><div class="dest">' + esc(r.dest || '') + '</div><div class="min ' + m[1] + '">' + m[0] + '</div><div class="loc">' + locHtml(r) + '</div><button type="button" class="hb' + (on ? ' on' : '') + '" aria-label="' + esc(r.routeNo) + '번 찜하고 알림 받기">' + (on ? '★' : '☆') + '</button></div>';
     });
     if (!d.rows.length) h += '<div class="aerr">이 정류장을 지나는 노선 정보가 없어요.</div>';
     h += '</div><div class="anote">☆를 눌러 노선을 찜하면 ' + arrN() + '정거장 전에 소리·진동·음성으로 알려 줘요. 앱 화면을 켜 둬야 알려 줘요. 대전 등은 정류장을 지날 때 위치가 갱신돼요.</div>';
