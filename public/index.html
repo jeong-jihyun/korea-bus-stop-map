@@ -103,11 +103,11 @@
   .field .x svg { width: 12px; height: 12px; }
   .field .x[hidden] { display: none; }
   .regionwrap { position: relative; }
-  #regionbox { position: absolute; z-index: 20; left: 0; right: 0; top: 56px; margin: 0; padding: 4px; list-style: none; max-height: 240px; overflow-y: auto; background: #fff; border-radius: 14px; box-shadow: var(--shadow); border: 1px solid var(--line); }
-  #regionbox li { padding: 11px 12px; border-radius: 10px; font-size: 15px; cursor: pointer; }
-  #regionbox li.on, #regionbox li:hover { background: var(--pri-l); color: var(--pri); font-weight: 700; }
-  #regionbox li.none { color: var(--sub); cursor: default; }
-  #regionbox[hidden] { display: none; }
+  #regionbox, #arrbox { position: absolute; z-index: 20; left: 0; right: 0; top: 56px; margin: 0; padding: 4px; list-style: none; max-height: 240px; overflow-y: auto; background: #fff; border-radius: 14px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+  #regionbox li, #arrbox li { padding: 11px 12px; border-radius: 10px; font-size: 15px; cursor: pointer; }
+  #regionbox li.on, #regionbox li:hover, #arrbox li.on, #arrbox li:hover { background: var(--pri-l); color: var(--pri); font-weight: 700; }
+  #regionbox li.none, #arrbox li.none { color: var(--sub); cursor: default; }
+  #regionbox[hidden], #arrbox[hidden] { display: none; }
   .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 54px; border-radius: 16px; background: var(--pri); color: #fff; font-weight: 800; font-size: 17px; box-shadow: 0 6px 16px rgba(59, 91, 219, .32); }
   .btn svg { width: 20px; height: 20px; }
   .btn:disabled { opacity: .6; }
@@ -348,7 +348,7 @@
     <div class="sbody" id="arrbody">
       <form id="arrf" autocomplete="off">
         <div class="field"><input id="arrno" inputmode="numeric" pattern="[0-9]*" placeholder="정류장 번호 (예: 31790)" enterkeyhint="search" autocomplete="off"></div>
-        <div class="field region"><select id="arrcity" aria-label="지역"></select></div>
+        <div class="regionwrap"><div class="field region"><input id="arrcity" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="arrbox" value="내 주변 (자동)" placeholder="지역"></div><ul id="arrbox" role="listbox" hidden></ul></div>
         <button class="btn" type="submit" id="arrgo"><span id="arrgoic"></span>도착정보 보기</button>
       </form>
       <div id="arrres"></div>
@@ -1118,17 +1118,41 @@
   function arrFavs() { return lsGet('arrFav', []); }
   function arrN() { return +lsGet('arrN', 1) === 2 ? 2 : 1; }
   function arrKey(f) { return f.city + '|' + f.no + '|' + f.routeId; }
-  function fillArrCities() {
-    var sel = $('arrcity'), keep = sel.value || lsGet('arrCity', 'near');
-    sel.innerHTML = '<option value="near">내 주변 (자동)</option>' + REGIONS.filter(function (r) { return r.code !== 'near' && r.code !== 'all'; }).map(function (r) { return '<option value="' + esc(r.code) + '">' + esc(r.name) + '</option>'; }).join('');
-    sel.value = keep; if (sel.value !== keep) sel.value = 'near';
+  var arrIn = $('arrcity'), arrBox = $('arrbox'), arrCode = lsGet('arrCity', 'near'), arrPrev = '', arrHi = -1, arrShown = [];
+  function arrName(code) { if (code === 'near') return '내 주변 (자동)'; var r = REGIONS.filter(function (x) { return x.code === code; })[0]; return r ? r.name : '내 주변 (자동)'; }
+  function arrList() { return [{ code: 'near', name: '내 주변 (자동)' }].concat(REGIONS.filter(function (r) { return r.code !== 'near' && r.code !== 'all'; })); }
+  function arrHide() { arrBox.hidden = true; arrIn.setAttribute('aria-expanded', 'false'); arrHi = -1; }
+  function arrPick(c) { arrCode = c.code; arrIn.value = c.name; arrPrev = c.name; arrHide(); }
+  function arrShow(filter) {
+    var t = norm(filter);
+    arrShown = arrList().filter(function (x) { return !t || norm(x.name).indexOf(t) >= 0; });
+    arrShown.sort(function (a, b) { return (norm(a.name).indexOf(t) === 0 ? 0 : 1) - (norm(b.name).indexOf(t) === 0 ? 0 : 1); });
+    arrBox.innerHTML = ''; arrHi = arrShown.length && t ? 0 : -1;
+    arrShown.forEach(function (c, k) {
+      var li = document.createElement('li'); li.textContent = c.name; li.setAttribute('role', 'option'); if (k === arrHi) li.className = 'on';
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      li.addEventListener('click', function () { arrPick(c); arrIn.blur(); });
+      arrBox.appendChild(li);
+    });
+    if (!arrShown.length) { var n = document.createElement('li'); n.className = 'none'; n.textContent = '맞는 지역이 없어요'; arrBox.appendChild(n); }
+    arrBox.hidden = false; arrIn.setAttribute('aria-expanded', 'true');
   }
+  function arrMark() { Array.prototype.forEach.call(arrBox.children, function (li, k) { li.classList.toggle('on', k === arrHi); if (k === arrHi) li.scrollIntoView({ block: 'nearest' }); }); }
+  function fillArrCities() { arrIn.value = arrName(arrCode); arrPrev = arrIn.value; }
+  arrIn.addEventListener('focus', function () { arrPrev = arrIn.value || arrPrev; arrIn.placeholder = arrPrev; arrIn.value = ''; arrShow(''); });
+  arrIn.addEventListener('input', function () { arrShow(arrIn.value); });
+  arrIn.addEventListener('blur', function () { arrHide(); if (!arrIn.value.trim()) arrIn.value = arrPrev; arrIn.placeholder = '지역'; });
+  arrIn.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (arrBox.hidden) arrShow(arrIn.value); else if (arrShown.length) { arrHi = (arrHi + (e.key === 'ArrowDown' ? 1 : -1) + arrShown.length) % arrShown.length; arrMark(); } }
+    else if (e.key === 'Escape') { arrHide(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (!e.isComposing && e.keyCode !== 229) { if (!arrBox.hidden && arrShown.length) arrPick(arrShown[arrHi >= 0 ? arrHi : 0]); else if (!arrIn.value.trim()) arrIn.value = arrPrev; arrIn.blur(); $('arrf').dispatchEvent(new Event('submit', { cancelable: true })); } }
+  });
   function arrInit() {
     fillArrCities();
     var last = lsGet('arrLast', null);
-    if (last && !$('arrno').value) { $('arrno').value = last.no; $('arrcity').value = last.city || 'near'; if (!arrCur) loadArr(last, false); }
+    if (last && !$('arrno').value) { $('arrno').value = last.no; arrCode = last.city || 'near'; fillArrCities(); if (!arrCur) loadArr(last, false); }
   }
-  setTimeout(function () { fetch('/api/cities').then(function (r) { return r.json(); }).then(function () { fillArrCities(); }).catch(function () {}); }, 1500);
+  setTimeout(function () { fetch('/api/cities').then(function (r) { return r.json(); }).then(function () { if (arrBox.hidden) fillArrCities(); }).catch(function () {}); }, 1500);
   function arrParams(q) {
     var u = '/api/arrivals?no=' + encodeURIComponent(q.no);
     if (q.city && q.city !== 'near') u += '&city=' + encodeURIComponent(q.city); else u += '&lat=' + center[0] + '&lng=' + center[1];
@@ -1198,7 +1222,7 @@
   }
   $('arrf').addEventListener('submit', function (e) {
     e.preventDefault(); var no = $('arrno').value.replace(/\D/g, ''); if (!no) { toast('정류장 번호를 입력해 주세요.', true); return; }
-    var city = $('arrcity').value; lsSet('arrCity', city); arrCur = null; arrBusy = false; $('arrno').blur(); loadArr({ no: no, city: city }, 'new');
+    var t = norm(arrIn.value), hit = t ? arrList().filter(function (x) { return norm(x.name) === t; })[0] || arrList().filter(function (x) { return norm(x.name).indexOf(t) >= 0; })[0] : null; if (hit) arrCode = hit.code; else if (t && norm(arrName(arrCode)) !== t) { toast('"' + arrIn.value + '" 지역을 찾지 못했어요. 목록에서 골라 주세요.', true); return; } fillArrCities(); var city = arrCode; lsSet('arrCity', city); arrCur = null; arrBusy = false; $('arrno').blur(); loadArr({ no: no, city: city }, 'new');
   });
   // 찜한 노선이 있으면 20초마다 그 정류장들을 확인해서 알려 줘요 (앱이 열려 있을 때)
   function arrPoll() {
