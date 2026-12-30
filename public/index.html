@@ -216,6 +216,19 @@
   #buspick button { display: block; width: 100%; height: 46px; margin-top: 8px; border-radius: 12px; background: #ebfbee; color: #2b8a3e; font-weight: 800; }
   #buspick button.x { background: var(--bg); color: var(--sub); }
   .ridebus { text-align: center; }
+  /* 표지(스플래시) */
+  #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: linear-gradient(160deg, #3b5bdb 0%, #2f4ac0 55%, #243a9c 100%); color: #fff; text-align: center; transition: opacity .45s ease, visibility .45s; cursor: pointer; }
+  #splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
+  #splash img { width: 112px; height: 112px; border-radius: 28px; box-shadow: 0 14px 36px rgba(10, 20, 80, .35); animation: spPop .7s cubic-bezier(.2, .9, .3, 1.2) both; }
+  #splash h1 { margin: 6px 0 0; font-size: 28px; font-weight: 900; letter-spacing: -.5px; animation: spUp .6s .15s ease both; }
+  #splash p { margin: 0; font-size: 15px; opacity: .85; animation: spUp .6s .3s ease both; }
+  #splash .dots { display: flex; gap: 7px; margin-top: 26px; }
+  #splash .dots i { width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .35; animation: spDot 1s infinite ease-in-out; }
+  #splash .dots i:nth-child(2) { animation-delay: .15s; } #splash .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes spPop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes spUp { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: .001; opacity: 1; } }
+  @keyframes spDot { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { #splash *, #splash { animation: none !important; transition: none !important; } }
   /* 도착정보 안내판 */
   .field.region select { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: var(--ink); appearance: none; -webkit-appearance: none; }
   .astop { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 2px 8px; }
@@ -288,6 +301,7 @@
 </style>
 </head>
 <body>
+<div id="splash" role="img" aria-label="버스 정류장 찾기"><img src="/img/app-icon.png" alt=""><h1>버스 정류장 찾기</h1><p>내 주변 버스를 더 쉽고 빠르게</p><div class="dots"><i></i><i></i><i></i></div></div>
 <div id="app">
   <div id="map"></div>
 
@@ -1242,6 +1256,12 @@
   function arrWatch() { clearInterval(arrTimer); arrTimer = null; if (arrFavs().length) { arrTimer = setInterval(arrPoll, 20000); arrPoll(); } }
   arrWatch();
 
+  // 표지: 앱을 열 때마다 잠깐 보여 준 뒤 앱으로 (누르면 바로 넘어감)
+  (function () {
+    var sp = $('splash'); if (!sp) return;
+    function bye() { if (sp.className.indexOf('out') >= 0) return; sp.className = 'out'; setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); try { map.invalidateSize(); } catch (e) {} }, 520); }
+    sp.addEventListener('click', bye); setTimeout(bye, 1600);
+  })();
   locate(true);
 })();
 </script>
